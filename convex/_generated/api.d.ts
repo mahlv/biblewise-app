@@ -18,6 +18,7 @@ import type * as prayers from "../prayers.js";
 import type * as recordings from "../recordings.js";
 import type * as seed from "../seed.js";
 import type * as sermons from "../sermons.js";
+import type * as subscriptions from "../subscriptions.js";
 import type * as users from "../users.js";
 
 import type {
@@ -37,6 +38,7 @@ declare const fullApi: ApiFromModules<{
   recordings: typeof recordings;
   seed: typeof seed;
   sermons: typeof sermons;
+  subscriptions: typeof subscriptions;
   users: typeof users;
 }>;
 

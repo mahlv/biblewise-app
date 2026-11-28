@@ -17,6 +17,7 @@ import { BibleProvider } from '../hooks/useBible';
 import { ToastProvider } from '../hooks/useToast';
 import { OnboardingProvider, useOnboarding } from '../hooks/useOnboarding';
 import { loadHapticsPreference } from '../lib/haptics';
+import { useSubscriptionSync } from '../hooks/useSubscriptionSync';
 import { loadLanguagePreference } from '../lib/i18n';
 import { syncWidget } from '../lib/widgetSync';
 import { colors } from '../theme/tokens';
@@ -80,7 +81,7 @@ function RootNavigator() {
     PlusJakartaSans_600SemiBold,
     PlusJakartaSans_700Bold,
   });
-  const { status, completed } = useOnboarding();
+  const { status, completed, anonymousId } = useOnboarding();
   // The saved language is applied before the first screen so nothing flashes in the wrong language.
   const [languageReady, setLanguageReady] = useState(false);
   useEffect(() => {
@@ -104,6 +105,9 @@ function RootNavigator() {
     if (isReady && completed) void syncWidget();
   }, [isReady, completed]);
 
+  // RevenueCat setup (identified by the device anonymousId) and plan refresh, once onboarding is done.
+  useSubscriptionSync(anonymousId, isReady && completed);
+
   if (!isReady) return null;
 
   /**
@@ -126,6 +130,7 @@ function RootNavigator() {
         <Stack.Screen name="prayer/create" options={{ presentation: 'modal' }} />
         <Stack.Screen name="prayer/[id]" />
         <Stack.Screen name="notifications" />
+        <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>
   );

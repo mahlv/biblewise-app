@@ -11,6 +11,7 @@ import { QuickAccessGrid } from '../../components/home/QuickAccessGrid';
 import { RecentMemoryCard } from '../../components/home/RecentMemoryCard';
 import { WidgetBanner, type WidgetStatus } from '../../components/home/WidgetBanner';
 import { useBible } from '../../hooks/useBible';
+import { useStartRecording } from '../../hooks/useStartRecording';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useToast } from '../../hooks/useToast';
 import { useVerseMark } from '../../hooks/useVerseMark';
@@ -25,6 +26,7 @@ export default function HomeScreen() {
   const { versionCode } = useBible();
   const toast = useToast();
   const { t } = useTranslation();
+  const { startRecording } = useStartRecording();
 
   const user = useQuery(api.users.getUserByAnonymousId, anonymousId ? { anonymousId } : 'skip');
   const latestRecording = useQuery(api.recordings.getLatestRecording, anonymousId ? { anonymousId } : 'skip');
@@ -69,7 +71,7 @@ export default function HomeScreen() {
           </View>
           <QuickAccessGrid
             onOpenBible={() => router.push('/bible')}
-            onOpenRecording={() => router.push('/recording')}
+            onOpenRecording={startRecording}
             onOpenDiary={() => router.push('/diary')}
           />
         </View>
@@ -84,7 +86,7 @@ export default function HomeScreen() {
           <RecentMemoryCard
             recording={latestRecording}
             onOpen={(id) => router.push({ pathname: '/diary/[id]', params: { id } })}
-            onRecord={() => router.push('/recording')}
+            onRecord={startRecording}
             onMore={() => toast(t('common.comingSoon'))}
           />
         </View>

@@ -1,8 +1,8 @@
 {
   "ios": {
-    "NSMicrophoneUsageDescription": "Autorisez BibleWise à utiliser le microphone pour enregistrer le message.",
-    "NSPhotoLibraryUsageDescription": "Autorisez BibleWise à accéder à vos photos pour choisir votre photo de profil.",
-    "NSPhotoLibraryAddUsageDescription": "Autorisez BibleWise à enregistrer les images des citations dans votre galerie."
+    "NSMicrophoneUsageDescription": "Autorisez Bible Word à utiliser le microphone pour enregistrer le message.",
+    "NSPhotoLibraryUsageDescription": "Autorisez Bible Word à accéder à vos photos pour choisir votre photo de profil.",
+    "NSPhotoLibraryAddUsageDescription": "Autorisez Bible Word à enregistrer les images des citations dans votre galerie."
   },
   "android": {
     "widget_biblewisequote_description": "Versets et citations inspirantes, mis à jour deux fois par jour."

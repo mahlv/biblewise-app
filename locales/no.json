@@ -27,7 +27,7 @@
     "restartConfirm": "Start på nytt"
   },
   "onboarding": {
-    "logoLabel": "BibleWise-logo",
+    "logoLabel": "Bible Word-logo",
     "privacy": "Personvernet ditt er ivaretatt, og informasjonen din forblir konfidensiell.",
     "welcome": {
       "tag": "DAGLIG ANDAKT OG LÆRING",
@@ -37,7 +37,7 @@
       "ratingLabel": "Vurdering",
       "communityValue": "+10 mill.",
       "communityLabel": "Kristne",
-      "title": "Velkommen til BibleWise!",
+      "title": "Velkommen til Bible Word!",
       "subtitle": "Kom nær Gud, memorer Skriften og fornye troen din uansett hvor du er.",
       "readTitle": "Les",
       "readDescription": "Personlig digital bibel",
@@ -171,8 +171,8 @@
     },
     "settings": {
       "title": "Widget",
-      "addInstructionsIos": "Trykk og hold på hjemskjermen, trykk på «+» og velg Biblewise.",
-      "addInstructionsAndroid": "Trykk og hold på et tomt område på hjemskjermen, trykk på Widgets og velg Biblewise.",
+      "addInstructionsIos": "Trykk og hold på hjemskjermen, trykk på «+» og velg Bible Word.",
+      "addInstructionsAndroid": "Trykk og hold på et tomt område på hjemskjermen, trykk på Widgets og velg Bible Word.",
       "add": "Legg til på hjemskjermen",
       "addAnother": "Legg til en til på hjemskjermen",
       "statusPaused": "På pause: widgeten viser en melding til du slår den på igjen.",
@@ -388,7 +388,7 @@
   "shareText": {
     "keyPoints": "Hovedpunkter",
     "scriptures": "Skriftsteder:",
-    "footer": "Sammendrag laget med Biblewise"
+    "footer": "Sammendrag laget med Bible Word"
   },
   "shareAudio": {
     "largeTitle": "Stor lydfil",
@@ -609,6 +609,44 @@
       "summaryFailed": "Kunne ikke lage sammendraget. Prøv igjen.",
       "notConfigured": "Sammendragstjenesten er ikke satt opp ennå.",
       "unexpected": "Det oppstod en uventet feil. Prøv igjen."
-    }
+    },
+    "limitReached": "Du har nådd opptaksgrensen for planen din denne måneden."
+  },
+  "paywall": {
+    "close": "Lukk",
+    "title": "Lås opp kraften i KI",
+    "subtitle": "Gjør hver gudstjeneste til et dypt studium.",
+    "benefitRecordings": "Opptil {{limit}} opptak per måned",
+    "benefitSummaries": "KI-transkripsjoner og sammendrag av hvert opptak",
+    "benefitWall": "Ubegrensede vitnesbyrd og bønner på veggen",
+    "benefitThemes": "Eksklusive Premium-bibeltemaer",
+    "benefitJournal": "Full tilgang til din åndelige dagbok",
+    "annual": "Premium Årlig",
+    "monthly": "Premium Månedlig",
+    "mostPopular": "MEST POPULÆR",
+    "save": "SPAR {{percent}} %",
+    "justPerMonth": "Bare {{price}}/mnd.",
+    "billedMonthly": "Faktureres månedlig",
+    "perYear": "/år",
+    "perMonth": "/mnd.",
+    "ctaTrial": "Ta opp søndagens gudstjeneste gratis",
+    "ctaSubscribe": "Abonner",
+    "renewsYearly": "Avslutt når som helst. Fornyes til {{price}}/år.",
+    "renewsMonthly": "Avslutt når som helst. Fornyes til {{price}}/mnd.",
+    "restore": "Gjenopprett kjøp",
+    "terms": "Vilkår for bruk",
+    "privacy": "Personvernerklæring",
+    "loading": "Laster planer…",
+    "unavailable": "Planene er ikke tilgjengelige akkurat nå. Sjekk tilkoblingen og prøv igjen.",
+    "retry": "Prøv igjen",
+    "purchaseFailedTitle": "Kjøpet ble ikke fullført",
+    "purchaseFailedBody": "Vi kunne ikke fullføre kjøpet. Du er ikke belastet. Prøv igjen.",
+    "restoreTitle": "Gjenopprett kjøp",
+    "restoreNone": "Vi fant ingen aktive abonnementer å gjenopprette.",
+    "restoreDone": "Premium-abonnementet ditt er gjenopprettet.",
+    "restoreFailed": "Vi kunne ikke gjenopprette kjøpene dine. Prøv igjen.",
+    "success": "Premium er aktivert. Takk!",
+    "usageThisMonth": "{{used}} av {{limit}} opptak brukt denne måneden",
+    "seePlans": "Se planer"
   }
 }

@@ -13,6 +13,11 @@ export function serverErrorMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
+/** True when the server refused because the plan's monthly recording limit is used up. */
+export function isLimitReachedError(error: unknown): boolean {
+  return error instanceof ConvexError && isServerErrorData(error.data) && error.data.code === 'limitReached';
+}
+
 /**
  * Failure reason stored on a recording. New recordings store a code (translated here);
  * older ones stored Portuguese text, which is shown as it is.

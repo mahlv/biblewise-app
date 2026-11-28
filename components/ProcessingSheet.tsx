@@ -14,7 +14,7 @@ import { ProgressBar } from './ProgressBar';
 import { TextPromptModal } from './TextPromptModal';
 import { currentLanguage } from '../lib/i18n';
 import { progressLabel } from '../lib/recordingLabels';
-import { recordingErrorMessage, serverErrorMessage } from '../lib/serverError';
+import { isLimitReachedError, recordingErrorMessage, serverErrorMessage } from '../lib/serverError';
 import {
   DEFAULT_MEETING_TYPE,
   MEETING_TYPE_OPTIONS,
@@ -49,6 +49,8 @@ export function ProcessingSheet({ anonymousId, fileUri, durationSeconds }: Props
 
   const [recordingId, setRecordingId] = useState<Id<'recordings'> | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  // The server refused because the monthly plan limit is used up: offer the paywall.
+  const [limitHit, setLimitHit] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [church, setChurch] = useState('');
   const [preacher, setPreacher] = useState('');
@@ -86,6 +88,7 @@ export function ProcessingSheet({ anonymousId, fileUri, durationSeconds }: Props
         const message = serverErrorMessage(error, '');
         // An empty string means "use the generic upload message".
         setUploadError(message ?? '');
+        setLimitHit(isLimitReachedError(error));
       }
     })();
     return () => {
@@ -134,6 +137,7 @@ export function ProcessingSheet({ anonymousId, fileUri, durationSeconds }: Props
     setShown(5);
     if (!recordingId) {
       setUploadError(null);
+      setLimitHit(false);
       setAttempt((current) => current + 1);
       return;
     }
@@ -230,10 +234,18 @@ export function ProcessingSheet({ anonymousId, fileUri, durationSeconds }: Props
 
       <View style={styles.footer}>
         {failed ? (
-          <AppPressable onPress={handleRetry} accessibilityRole="button" style={styles.retry}>
-            <MaterialCommunityIcons name="refresh" size={18} color={colors.onPrimary} />
-            <Text style={styles.saveText}>{t('processing.retry')}</Text>
-          </AppPressable>
+          <>
+            {limitHit ? (
+              <AppPressable onPress={() => router.push('/paywall')} accessibilityRole="button" style={styles.retry}>
+                <MaterialCommunityIcons name="crown" size={18} color={colors.onPrimary} />
+                <Text style={styles.saveText}>{t('paywall.seePlans')}</Text>
+              </AppPressable>
+            ) : null}
+            <AppPressable onPress={handleRetry} accessibilityRole="button" style={styles.retry}>
+              <MaterialCommunityIcons name="refresh" size={18} color={colors.onPrimary} />
+              <Text style={styles.saveText}>{t('processing.retry')}</Text>
+            </AppPressable>
+          </>
         ) : (
           <AppPressable
             onPress={handleSave}

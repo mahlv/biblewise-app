@@ -1,9 +1,10 @@
 import { View } from 'react-native';
-import { Tabs, router } from 'expo-router';
+import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppTabBar } from '../../components/AppTabBar';
 import { MicFab } from '../../components/MicFab';
+import { useStartRecording } from '../../hooks/useStartRecording';
 import { colors } from '../../theme/tokens';
 
 /** Approximate tab bar content height, used to float the mic button above it. */
@@ -12,6 +13,7 @@ const TAB_BAR_HEIGHT = 58;
 function TabsWithFab() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+  const { startRecording } = useStartRecording();
 
   return (
     <View style={{ flex: 1 }}>
@@ -24,7 +26,7 @@ function TabsWithFab() {
         <Tabs.Screen name="diary" options={{ title: t('tabs.diary') }} />
       </Tabs>
       <View style={{ position: 'absolute', right: 20, bottom: TAB_BAR_HEIGHT + Math.max(insets.bottom, 8) + 12 }}>
-        <MicFab onPress={() => router.push('/recording')} />
+        <MicFab onPress={startRecording} />
       </View>
     </View>
   );

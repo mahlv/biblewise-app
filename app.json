@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "biblewise-app",
+    "name": "Bible Word",
     "slug": "biblewise",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -26,7 +26,7 @@
       }
     },
     "android": {
-      "package": "com.mahlv.biblewise",
+      "package": "br.com.dropnet.bibleword",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -44,7 +44,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Allow BibleWise to use the microphone to record the message.",
+          "microphonePermission": "Allow Bible Word to use the microphone to record the message.",
           "enableBackgroundRecording": true,
           "enableBackgroundPlayback": true
         }
@@ -56,7 +56,7 @@
           "widgets": [
             {
               "name": "BiblewiseQuote",
-              "label": "Biblewise",
+              "label": "Bible Word",
               "description": "Inspiring verses and quotes, refreshed twice a day.",
               "minWidth": "110dp",
               "minHeight": "110dp",
@@ -79,14 +79,14 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow BibleWise to access your photos to choose your profile picture."
+          "photosPermission": "Allow Bible Word to access your photos to choose your profile picture."
         }
       ],
       [
         "expo-media-library",
         {
-          "photosPermission": "Allow BibleWise to access your photos to choose your profile picture.",
-          "savePhotosPermission": "Allow BibleWise to save the quote images to your gallery.",
+          "photosPermission": "Allow Bible Word to access your photos to choose your profile picture.",
+          "savePhotosPermission": "Allow Bible Word to save the quote images to your gallery.",
           "isAccessMediaLocationEnabled": false
         }
       ],

@@ -62,7 +62,7 @@ describe('recording labels', () => {
     const text = buildRecordingShareText({ summary });
     expect(text).toContain('*Key points*');
     expect(text).toContain('*Scriptures:* Psalm 100');
-    expect(text).toContain('Summary made with Biblewise');
+    expect(text).toContain('Summary made with Bible Word');
     expect(formatQuoteDate(new Date(2024, 9, 20).getTime())).toBe('20 OCT 2024');
   });
 });

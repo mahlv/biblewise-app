@@ -27,7 +27,7 @@
     "restartConfirm": "Restart"
   },
   "onboarding": {
-    "logoLabel": "BibleWise logo",
+    "logoLabel": "Bible Word logo",
     "privacy": "Your privacy is protected and your information will stay confidential.",
     "welcome": {
       "tag": "DAILY DEVOTIONAL & LEARNING",
@@ -37,7 +37,7 @@
       "ratingLabel": "Rating",
       "communityValue": "+10M",
       "communityLabel": "Christians",
-      "title": "Welcome to BibleWise!",
+      "title": "Welcome to Bible Word!",
       "subtitle": "Connect with God, memorize sacred scripture and renew your faith wherever you are.",
       "readTitle": "Read",
       "readDescription": "Personalized Digital Bible",
@@ -171,8 +171,8 @@
     },
     "settings": {
       "title": "Widget",
-      "addInstructionsIos": "Press and hold the home screen, tap “+” and choose Biblewise.",
-      "addInstructionsAndroid": "Press and hold an empty space on the home screen, tap Widgets and choose Biblewise.",
+      "addInstructionsIos": "Press and hold the home screen, tap “+” and choose Bible Word.",
+      "addInstructionsAndroid": "Press and hold an empty space on the home screen, tap Widgets and choose Bible Word.",
       "add": "Add to home screen",
       "addAnother": "Add another to home screen",
       "statusPaused": "Paused: the widget shows a notice until you turn it back on.",
@@ -388,7 +388,7 @@
   "shareText": {
     "keyPoints": "Key points",
     "scriptures": "Scriptures:",
-    "footer": "Summary made with Biblewise"
+    "footer": "Summary made with Bible Word"
   },
   "shareAudio": {
     "largeTitle": "Large audio",
@@ -609,6 +609,44 @@
       "summaryFailed": "We couldn't generate the summary. Please try again.",
       "notConfigured": "The summary service is not set up yet.",
       "unexpected": "An unexpected error occurred. Please try again."
-    }
+    },
+    "limitReached": "You've reached your plan's recording limit for this month."
+  },
+  "paywall": {
+    "close": "Close",
+    "title": "Unlock the Power of AI",
+    "subtitle": "Turn every service into a deep study.",
+    "benefitRecordings": "Up to {{limit}} recordings per month",
+    "benefitSummaries": "AI transcripts & summaries of every recording",
+    "benefitWall": "Unlimited testimonies and prayers on the wall",
+    "benefitThemes": "Exclusive Premium Bible themes",
+    "benefitJournal": "Full access to your Spiritual Journal",
+    "annual": "Premium Annual",
+    "monthly": "Premium Monthly",
+    "mostPopular": "MOST POPULAR",
+    "save": "SAVE {{percent}}%",
+    "justPerMonth": "Just {{price}}/mo",
+    "billedMonthly": "Billed monthly",
+    "perYear": "/yr",
+    "perMonth": "/mo",
+    "ctaTrial": "Record next Sunday's service for free",
+    "ctaSubscribe": "Subscribe",
+    "renewsYearly": "Cancel anytime. Renews at {{price}}/yr.",
+    "renewsMonthly": "Cancel anytime. Renews at {{price}}/mo.",
+    "restore": "Restore Purchases",
+    "terms": "Terms of Use",
+    "privacy": "Privacy Policy",
+    "loading": "Loading plans…",
+    "unavailable": "Plans are not available right now. Check your connection and try again.",
+    "retry": "Try again",
+    "purchaseFailedTitle": "Purchase not completed",
+    "purchaseFailedBody": "We couldn't complete the purchase. You were not charged. Please try again.",
+    "restoreTitle": "Restore Purchases",
+    "restoreNone": "We didn't find any active subscription to restore.",
+    "restoreDone": "Your Premium subscription was restored.",
+    "restoreFailed": "We couldn't restore your purchases. Please try again.",
+    "success": "Premium activated. Thank you!",
+    "usageThisMonth": "{{used}} of {{limit}} recordings used this month",
+    "seePlans": "See plans"
   }
 }

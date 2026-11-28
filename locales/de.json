@@ -27,7 +27,7 @@
     "restartConfirm": "Neu starten"
   },
   "onboarding": {
-    "logoLabel": "BibleWise-Logo",
+    "logoLabel": "Bible Word-Logo",
     "privacy": "Deine Privatsphäre ist geschützt und deine Daten bleiben vertraulich.",
     "welcome": {
       "tag": "TÄGLICHE ANDACHT & LERNEN",
@@ -37,7 +37,7 @@
       "ratingLabel": "Bewertung",
       "communityValue": "+10 Mio.",
       "communityLabel": "Christen",
-      "title": "Willkommen bei BibleWise!",
+      "title": "Willkommen bei Bible Word!",
       "subtitle": "Verbinde dich mit Gott, lerne die Heilige Schrift auswendig und erneuere deinen Glauben – wo immer du bist.",
       "readTitle": "Lies",
       "readDescription": "Personalisierte digitale Bibel",
@@ -171,8 +171,8 @@
     },
     "settings": {
       "title": "Widget",
-      "addInstructionsIos": "Halte den Home-Bildschirm gedrückt, tippe auf „+“ und wähle Biblewise.",
-      "addInstructionsAndroid": "Halte eine freie Stelle auf dem Home-Bildschirm gedrückt, tippe auf Widgets und wähle Biblewise.",
+      "addInstructionsIos": "Halte den Home-Bildschirm gedrückt, tippe auf „+“ und wähle Bible Word.",
+      "addInstructionsAndroid": "Halte eine freie Stelle auf dem Home-Bildschirm gedrückt, tippe auf Widgets und wähle Bible Word.",
       "add": "Zum Home-Bildschirm hinzufügen",
       "addAnother": "Weiteres zum Home-Bildschirm hinzufügen",
       "statusPaused": "Pausiert: Das Widget zeigt einen Hinweis, bis du es wieder aktivierst.",
@@ -388,7 +388,7 @@
   "shareText": {
     "keyPoints": "Kernpunkte",
     "scriptures": "Bibelstellen:",
-    "footer": "Zusammenfassung erstellt mit Biblewise"
+    "footer": "Zusammenfassung erstellt mit Bible Word"
   },
   "shareAudio": {
     "largeTitle": "Große Audiodatei",
@@ -609,6 +609,44 @@
       "summaryFailed": "Die Zusammenfassung konnte nicht erstellt werden. Bitte versuche es erneut.",
       "notConfigured": "Der Zusammenfassungsdienst ist noch nicht eingerichtet.",
       "unexpected": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut."
-    }
+    },
+    "limitReached": "Du hast das Aufnahmelimit deines Plans für diesen Monat erreicht."
+  },
+  "paywall": {
+    "close": "Schließen",
+    "title": "Entfessle die Kraft der KI",
+    "subtitle": "Mach jeden Gottesdienst zu einem tiefen Studium.",
+    "benefitRecordings": "Bis zu {{limit}} Aufnahmen pro Monat",
+    "benefitSummaries": "KI-Transkripte und Zusammenfassungen jeder Aufnahme",
+    "benefitWall": "Unbegrenzt Zeugnisse und Gebete an der Pinnwand",
+    "benefitThemes": "Exklusive Premium-Bibelthemen",
+    "benefitJournal": "Voller Zugang zu deinem geistlichen Tagebuch",
+    "annual": "Premium Jährlich",
+    "monthly": "Premium Monatlich",
+    "mostPopular": "AM BELIEBTESTEN",
+    "save": "{{percent}} % SPAREN",
+    "justPerMonth": "Nur {{price}}/Monat",
+    "billedMonthly": "Monatlich abgerechnet",
+    "perYear": "/Jahr",
+    "perMonth": "/Monat",
+    "ctaTrial": "Nimm den Gottesdienst am Sonntag kostenlos auf",
+    "ctaSubscribe": "Abonnieren",
+    "renewsYearly": "Jederzeit kündbar. Verlängert sich für {{price}}/Jahr.",
+    "renewsMonthly": "Jederzeit kündbar. Verlängert sich für {{price}}/Monat.",
+    "restore": "Käufe wiederherstellen",
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutzerklärung",
+    "loading": "Pläne werden geladen…",
+    "unavailable": "Die Pläne sind gerade nicht verfügbar. Prüfe deine Verbindung und versuche es erneut.",
+    "retry": "Erneut versuchen",
+    "purchaseFailedTitle": "Kauf nicht abgeschlossen",
+    "purchaseFailedBody": "Der Kauf konnte nicht abgeschlossen werden. Dir wurde nichts berechnet. Bitte versuche es erneut.",
+    "restoreTitle": "Käufe wiederherstellen",
+    "restoreNone": "Wir haben kein aktives Abonnement zum Wiederherstellen gefunden.",
+    "restoreDone": "Dein Premium-Abonnement wurde wiederhergestellt.",
+    "restoreFailed": "Deine Käufe konnten nicht wiederhergestellt werden. Bitte versuche es erneut.",
+    "success": "Premium aktiviert. Danke!",
+    "usageThisMonth": "{{used}} von {{limit}} Aufnahmen in diesem Monat verwendet",
+    "seePlans": "Pläne ansehen"
   }
 }

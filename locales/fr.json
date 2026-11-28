@@ -27,7 +27,7 @@
     "restartConfirm": "Redémarrer"
   },
   "onboarding": {
-    "logoLabel": "Logo de BibleWise",
+    "logoLabel": "Logo de Bible Word",
     "privacy": "Votre vie privée est protégée et vos informations resteront confidentielles.",
     "welcome": {
       "tag": "DÉVOTION QUOTIDIENNE & APPRENTISSAGE",
@@ -37,7 +37,7 @@
       "ratingLabel": "Note",
       "communityValue": "+10 M",
       "communityLabel": "Chrétiens",
-      "title": "Bienvenue sur BibleWise !",
+      "title": "Bienvenue sur Bible Word !",
       "subtitle": "Rapprochez-vous de Dieu, mémorisez les saintes Écritures et renouvelez votre foi où que vous soyez.",
       "readTitle": "Lis",
       "readDescription": "Bible numérique personnalisée",
@@ -171,8 +171,8 @@
     },
     "settings": {
       "title": "Widget",
-      "addInstructionsIos": "Appuyez longuement sur l'écran d'accueil, touchez « + » et choisissez Biblewise.",
-      "addInstructionsAndroid": "Appuyez longuement sur un espace vide de l'écran d'accueil, touchez Widgets et choisissez Biblewise.",
+      "addInstructionsIos": "Appuyez longuement sur l'écran d'accueil, touchez « + » et choisissez Bible Word.",
+      "addInstructionsAndroid": "Appuyez longuement sur un espace vide de l'écran d'accueil, touchez Widgets et choisissez Bible Word.",
       "add": "Ajouter à l'écran d'accueil",
       "addAnother": "Ajouter un autre à l'écran d'accueil",
       "statusPaused": "En pause : le widget affiche un avis jusqu'à ce que vous le réactiviez.",
@@ -388,7 +388,7 @@
   "shareText": {
     "keyPoints": "Points centraux",
     "scriptures": "Écritures :",
-    "footer": "Résumé réalisé avec Biblewise"
+    "footer": "Résumé réalisé avec Bible Word"
   },
   "shareAudio": {
     "largeTitle": "Gros fichier audio",
@@ -609,6 +609,44 @@
       "summaryFailed": "Impossible de générer le résumé. Veuillez réessayer.",
       "notConfigured": "Le service de résumé n’est pas encore configuré.",
       "unexpected": "Une erreur inattendue s’est produite. Veuillez réessayer."
-    }
+    },
+    "limitReached": "Vous avez atteint la limite d’enregistrements de votre offre ce mois-ci."
+  },
+  "paywall": {
+    "close": "Fermer",
+    "title": "Libérez la puissance de l’IA",
+    "subtitle": "Transformez chaque culte en une étude approfondie.",
+    "benefitRecordings": "Jusqu’à {{limit}} enregistrements par mois",
+    "benefitSummaries": "Transcriptions et résumés par IA de chaque enregistrement",
+    "benefitWall": "Témoignages et prières illimités sur le mur",
+    "benefitThemes": "Thèmes Premium exclusifs pour la Bible",
+    "benefitJournal": "Accès complet à votre Journal spirituel",
+    "annual": "Premium Annuel",
+    "monthly": "Premium Mensuel",
+    "mostPopular": "LE PLUS POPULAIRE",
+    "save": "ÉCONOMISEZ {{percent}} %",
+    "justPerMonth": "Seulement {{price}}/mois",
+    "billedMonthly": "Facturé mensuellement",
+    "perYear": "/an",
+    "perMonth": "/mois",
+    "ctaTrial": "Enregistrez le culte de dimanche gratuitement",
+    "ctaSubscribe": "S’abonner",
+    "renewsYearly": "Résiliez à tout moment. Renouvellement à {{price}}/an.",
+    "renewsMonthly": "Résiliez à tout moment. Renouvellement à {{price}}/mois.",
+    "restore": "Restaurer les achats",
+    "terms": "Conditions d’utilisation",
+    "privacy": "Politique de confidentialité",
+    "loading": "Chargement des offres…",
+    "unavailable": "Les offres ne sont pas disponibles pour le moment. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "purchaseFailedTitle": "Achat non finalisé",
+    "purchaseFailedBody": "Nous n’avons pas pu finaliser l’achat. Vous n’avez pas été débité. Veuillez réessayer.",
+    "restoreTitle": "Restaurer les achats",
+    "restoreNone": "Nous n’avons trouvé aucun abonnement actif à restaurer.",
+    "restoreDone": "Votre abonnement Premium a été restauré.",
+    "restoreFailed": "Impossible de restaurer vos achats. Veuillez réessayer.",
+    "success": "Premium activé. Merci !",
+    "usageThisMonth": "{{used}} enregistrements sur {{limit}} utilisés ce mois-ci",
+    "seePlans": "Voir les offres"
   }
 }

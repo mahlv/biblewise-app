@@ -1,8 +1,8 @@
 {
   "ios": {
-    "NSMicrophoneUsageDescription": "Разрешите BibleWise использовать микрофон для записи проповеди.",
-    "NSPhotoLibraryUsageDescription": "Разрешите BibleWise доступ к вашим фото, чтобы выбрать фото профиля.",
-    "NSPhotoLibraryAddUsageDescription": "Разрешите BibleWise сохранять изображения с цитатами в вашу галерею."
+    "NSMicrophoneUsageDescription": "Разрешите Bible Word использовать микрофон для записи проповеди.",
+    "NSPhotoLibraryUsageDescription": "Разрешите Bible Word доступ к вашим фото, чтобы выбрать фото профиля.",
+    "NSPhotoLibraryAddUsageDescription": "Разрешите Bible Word сохранять изображения с цитатами в вашу галерею."
   },
   "android": {
     "widget_biblewisequote_description": "Вдохновляющие стихи и цитаты, обновляются два раза в день."

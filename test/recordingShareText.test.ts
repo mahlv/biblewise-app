@@ -36,7 +36,7 @@ describe('buildRecordingShareText', () => {
         '',
         '“Quem agradece, enxerga.”',
         '',
-        'Resumo feito com o Biblewise',
+        'Resumo feito com o Bible Word',
       ].join('\n'),
     );
   });
@@ -49,7 +49,7 @@ describe('buildRecordingShareText', () => {
     expect(text).not.toContain('Escrituras');
     expect(text).not.toContain('“');
     expect(text.split('\n')[1]).toBe('');
-    expect(text.endsWith('Resumo feito com o Biblewise')).toBe(true);
+    expect(text.endsWith('Resumo feito com o Bible Word')).toBe(true);
   });
 });
 

@@ -5,6 +5,7 @@ import { internalAction, internalMutation, mutation, query } from './_generated/
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import { MEETING_TYPES, recordingStatusValidator, recordingSummaryValidator } from './schema';
 import { MAX_AUDIO_BYTES, MAX_RECORDING_SECONDS, parseSummary } from '../lib/recordingSummary';
+import { monthlyLimitFor, startOfMonthUtc } from '../lib/subscriptionLimits';
 import {
   appError,
   DEFAULT_SUMMARY_LANGUAGE,
@@ -60,6 +61,23 @@ async function countRecentRecordings(ctx: Ctx, anonymousId: string): Promise<num
   return recent.filter((item) => item.createdAt >= since).length;
 }
 
+/** Recordings created since `monthStart`, capped at `limit + 1` (enough to know whether the limit is reached). */
+async function countRecordingsSince(ctx: Ctx, anonymousId: string, monthStart: number, limit: number): Promise<number> {
+  const recent = await ctx.db
+    .query('recordings')
+    .withIndex('by_anonymous_id', (q) => q.eq('anonymousId', anonymousId))
+    .order('desc')
+    .take(limit + 1);
+  return recent.filter((item) => item.createdAt >= monthStart).length;
+}
+
+/** Monthly plan limit (free 1, premium 10). The app only mirrors this check; the server is the authority. */
+async function assertWithinMonthlyLimit(ctx: Ctx, user: Doc<'users'>): Promise<void> {
+  const limit = monthlyLimitFor(user.plan);
+  const used = await countRecordingsSince(ctx, user.anonymousId, startOfMonthUtc(Date.now()), limit);
+  if (used >= limit) throw appError('limitReached');
+}
+
 function cleanField(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
   return trimmed ? trimmed.slice(0, MAX_FIELD_LENGTH) : undefined;
@@ -73,7 +91,8 @@ export const generateUploadUrl = mutation({
   args: { anonymousId: v.string() },
   returns: v.string(),
   handler: async (ctx, args) => {
-    await requireUser(ctx, args.anonymousId);
+    const user = await requireUser(ctx, args.anonymousId);
+    await assertWithinMonthlyLimit(ctx, user);
     if ((await countRecentRecordings(ctx, args.anonymousId)) >= MAX_RECORDINGS_PER_DAY) {
       throw appError('dailyRecordingLimit');
     }
@@ -96,6 +115,7 @@ export const createRecording = mutation({
     if (!Number.isFinite(args.durationSeconds) || args.durationSeconds < 1 || args.durationSeconds > MAX_RECORDING_SECONDS) {
       throw appError('recordingDurationInvalid');
     }
+    await assertWithinMonthlyLimit(ctx, user);
     if ((await countRecentRecordings(ctx, args.anonymousId)) >= MAX_RECORDINGS_PER_DAY) {
       throw appError('dailyRecordingLimit');
     }
@@ -123,6 +143,35 @@ export const createRecording = mutation({
 
     await ctx.scheduler.runAfter(0, internal.recordings.transcribeAndSummarize, { recordingId });
     return recordingId;
+  },
+});
+
+/**
+ * Plan and monthly usage, so the recorder can open the paywall before the user records.
+ * `monthStart` comes from the client (queries must not read the clock); it only affects this
+ * display. The limit itself is enforced in `generateUploadUrl` / `createRecording`.
+ */
+export const getUsage = query({
+  args: { anonymousId: v.string(), monthStart: v.number() },
+  returns: v.union(
+    v.object({
+      plan: v.union(v.literal('free'), v.literal('premium'), v.literal('church')),
+      used: v.number(),
+      limit: v.number(),
+      canRecord: v.boolean(),
+    }),
+    v.null(),
+  ),
+  handler: async (ctx, args) => {
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_anonymous_id', (q) => q.eq('anonymousId', args.anonymousId))
+      .unique();
+    // A reactive query must not throw while the user is still being created: report "unknown".
+    if (!user || !user.onboardingCompleted) return null;
+    const limit = monthlyLimitFor(user.plan);
+    const used = await countRecordingsSince(ctx, args.anonymousId, args.monthStart, limit);
+    return { plan: user.plan ?? 'free', used: Math.min(used, limit), limit, canRecord: used < limit };
   },
 });
 

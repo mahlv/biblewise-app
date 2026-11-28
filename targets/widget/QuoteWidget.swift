@@ -316,7 +316,7 @@ struct QuoteWidget: Widget {
         PausedWidgetView()
       }
     }
-    .configurationDisplayName("Biblewise")
+    .configurationDisplayName("Bible Word")
     .description("Inspiring verses and quotes, refreshed twice a day.")
     .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
   }

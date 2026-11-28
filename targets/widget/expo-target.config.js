@@ -2,7 +2,7 @@
 module.exports = (config) => ({
   type: 'widget',
   name: 'BiblewiseWidget',
-  displayName: 'Biblewise',
+  displayName: 'Bible Word',
   // Interactive buttons (Refresh) use App Intents, available from iOS 17.
   deploymentTarget: '17.0',
   colors: {

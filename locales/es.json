@@ -27,7 +27,7 @@
     "restartConfirm": "Reiniciar"
   },
   "onboarding": {
-    "logoLabel": "Logotipo de BibleWise",
+    "logoLabel": "Logotipo de Bible Word",
     "privacy": "Tu privacidad está garantizada y tu información permanecerá confidencial.",
     "welcome": {
       "tag": "DEVOCIONAL DIARIO Y APRENDIZAJE",
@@ -37,7 +37,7 @@
       "ratingLabel": "Valoración",
       "communityValue": "+10 M",
       "communityLabel": "Cristianos",
-      "title": "¡Bienvenido a BibleWise!",
+      "title": "¡Bienvenido a Bible Word!",
       "subtitle": "Conéctate con Dios, memoriza las sagradas escrituras y renueva tu fe estés donde estés.",
       "readTitle": "Lee",
       "readDescription": "Biblia digital personalizada",
@@ -171,8 +171,8 @@
     },
     "settings": {
       "title": "Widget",
-      "addInstructionsIos": "Mantén pulsada la pantalla de inicio, toca “+” y elige Biblewise.",
-      "addInstructionsAndroid": "Mantén pulsado un espacio vacío de la pantalla de inicio, toca Widgets y elige Biblewise.",
+      "addInstructionsIos": "Mantén pulsada la pantalla de inicio, toca “+” y elige Bible Word.",
+      "addInstructionsAndroid": "Mantén pulsado un espacio vacío de la pantalla de inicio, toca Widgets y elige Bible Word.",
       "add": "Añadir a la pantalla de inicio",
       "addAnother": "Añadir otro a la pantalla de inicio",
       "statusPaused": "En pausa: el widget muestra un aviso hasta que lo reactives.",
@@ -388,7 +388,7 @@
   "shareText": {
     "keyPoints": "Puntos centrales",
     "scriptures": "Escrituras:",
-    "footer": "Resumen hecho con Biblewise"
+    "footer": "Resumen hecho con Bible Word"
   },
   "shareAudio": {
     "largeTitle": "Audio grande",
@@ -609,6 +609,44 @@
       "summaryFailed": "No se pudo generar el resumen. Inténtalo de nuevo.",
       "notConfigured": "El servicio de resumen aún no está configurado.",
       "unexpected": "Ocurrió un error inesperado. Inténtalo de nuevo."
-    }
+    },
+    "limitReached": "Has alcanzado el límite de grabaciones de tu plan este mes."
+  },
+  "paywall": {
+    "close": "Cerrar",
+    "title": "Desbloquea el poder de la IA",
+    "subtitle": "Convierte cada culto en un estudio profundo.",
+    "benefitRecordings": "Hasta {{limit}} grabaciones al mes",
+    "benefitSummaries": "Transcripciones y resúmenes con IA de cada grabación",
+    "benefitWall": "Testimonios y oraciones ilimitados en el muro",
+    "benefitThemes": "Temas exclusivos Premium para la Biblia",
+    "benefitJournal": "Acceso completo a tu Diario Espiritual",
+    "annual": "Premium Anual",
+    "monthly": "Premium Mensual",
+    "mostPopular": "MÁS POPULAR",
+    "save": "AHORRA {{percent}}%",
+    "justPerMonth": "Solo {{price}}/mes",
+    "billedMonthly": "Facturado mensualmente",
+    "perYear": "/año",
+    "perMonth": "/mes",
+    "ctaTrial": "Graba el culto del domingo gratis",
+    "ctaSubscribe": "Suscribirse",
+    "renewsYearly": "Cancela cuando quieras. Se renueva a {{price}}/año.",
+    "renewsMonthly": "Cancela cuando quieras. Se renueva a {{price}}/mes.",
+    "restore": "Restaurar compras",
+    "terms": "Términos de uso",
+    "privacy": "Política de privacidad",
+    "loading": "Cargando planes…",
+    "unavailable": "Los planes no están disponibles ahora. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Intentar de nuevo",
+    "purchaseFailedTitle": "Compra no completada",
+    "purchaseFailedBody": "No pudimos completar la compra. No se te ha cobrado. Inténtalo de nuevo.",
+    "restoreTitle": "Restaurar compras",
+    "restoreNone": "No encontramos ninguna suscripción activa para restaurar.",
+    "restoreDone": "Tu suscripción Premium se ha restaurado.",
+    "restoreFailed": "No pudimos restaurar tus compras. Inténtalo de nuevo.",
+    "success": "Premium activado. ¡Gracias!",
+    "usageThisMonth": "{{used}} de {{limit}} grabaciones usadas este mes",
+    "seePlans": "Ver planes"
   }
 }
