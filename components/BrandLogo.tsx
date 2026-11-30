@@ -17,10 +17,11 @@ export function BrandLogo({ size = 44 }: Props) {
       accessibilityRole="image"
       accessibilityLabel={t('onboarding.logoLabel')}
     >
+      {/* The artwork is square, so it fills the frame and is clipped to the same circle. */}
       <Image
         source={require('../assets/bw-logo.png')}
-        style={{ width: size, height: size }}
-        resizeMode="contain"
+        style={{ width: frameSize, height: frameSize, borderRadius: frameSize / 2 }}
+        resizeMode="cover"
       />
     </View>
   );

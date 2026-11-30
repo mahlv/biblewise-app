@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useMutation } from 'convex/react';
 import { api } from '../convex/_generated/api';
-import { DEFAULT_DENOMINATION, type AgeRange, type Denomination } from '../lib/onboardingOptions';
+import type { AgeRange, Denomination } from '../lib/onboardingOptions';
 import { getOrCreateAnonymousId, readOnboarding, setOnboardingCompleted } from '../lib/onboardingStorage';
 
 /**
@@ -17,7 +17,7 @@ import { getOrCreateAnonymousId, readOnboarding, setOnboardingCompleted } from '
 
 interface Draft {
   ageRange: AgeRange | null;
-  denomination: Denomination;
+  denomination: Denomination | null;
 }
 
 interface OnboardingContextValue {
@@ -34,7 +34,7 @@ interface OnboardingContextValue {
 
 const OnboardingContext = createContext<OnboardingContextValue | null>(null);
 
-const INITIAL_DRAFT: Draft = { ageRange: null, denomination: DEFAULT_DENOMINATION };
+const INITIAL_DRAFT: Draft = { ageRange: null, denomination: null };
 
 export function OnboardingProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<'loading' | 'ready'>('loading');
@@ -67,6 +67,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
 
   const complete = useCallback(async () => {
     if (!draft.ageRange) throw new Error('Age range must be selected before completing onboarding.');
+    if (!draft.denomination) throw new Error('Denomination must be selected before completing onboarding.');
 
     const id = await getOrCreateAnonymousId();
     await createAnonymousUser({

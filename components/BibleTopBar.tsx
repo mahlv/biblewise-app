@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { colors, fonts, radius, spacing } from '../theme/tokens';
+import { NotificationBadge } from './NotificationBadge';
 import { AppPressable } from './ui/AppPressable';
 
 interface Props {
@@ -9,6 +10,8 @@ interface Props {
   bookLabel: string;
   onPressVersion: () => void;
   onPressBook: () => void;
+  /** Unread notifications; the bell shows the same count badge as Home. */
+  unreadCount: number;
   onPressNotifications: () => void;
   onPressTheme: () => void;
 }
@@ -29,7 +32,7 @@ function Pill({ label, onPress, accessibilityLabel }: { label: string; onPress: 
   );
 }
 
-function RoundButton({ icon, onPress, label, badge }: { icon: 'bell-outline' | 'format-size'; onPress: () => void; label: string; badge?: boolean }) {
+function RoundButton({ icon, onPress, label, unreadCount }: { icon: 'bell-outline' | 'format-size'; onPress: () => void; label: string; unreadCount?: number }) {
   return (
     <AppPressable
       onPress={onPress}
@@ -38,13 +41,13 @@ function RoundButton({ icon, onPress, label, badge }: { icon: 'bell-outline' | '
       style={({ pressed }) => [styles.round, pressed && { opacity: 0.8 }]}
     >
       <MaterialCommunityIcons name={icon} size={20} color={colors.primary} />
-      {badge ? <View style={styles.badge} /> : null}
+      {unreadCount ? <NotificationBadge count={unreadCount} /> : null}
     </AppPressable>
   );
 }
 
 /** Fixed top bar: version + book selectors on the left, notifications + theme on the right. */
-export function BibleTopBar({ versionLabel, bookLabel, onPressVersion, onPressBook, onPressNotifications, onPressTheme }: Props) {
+export function BibleTopBar({ versionLabel, bookLabel, unreadCount, onPressVersion, onPressBook, onPressNotifications, onPressTheme }: Props) {
   const { t } = useTranslation();
   return (
     <View style={styles.row}>
@@ -53,7 +56,7 @@ export function BibleTopBar({ versionLabel, bookLabel, onPressVersion, onPressBo
         <Pill label={bookLabel} onPress={onPressBook} accessibilityLabel={t('bible.topBar.book', { book: bookLabel })} />
       </View>
       <View style={styles.right}>
-        <RoundButton icon="bell-outline" label={t('home.notifications')} onPress={onPressNotifications} badge />
+        <RoundButton icon="bell-outline" label={t('home.notifications')} onPress={onPressNotifications} unreadCount={unreadCount} />
         <RoundButton icon="format-size" label={t('bible.topBar.themes')} onPress={onPressTheme} />
       </View>
     </View>
@@ -82,14 +85,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceContainer,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  badge: {
-    position: 'absolute',
-    top: 6,
-    right: 7,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.primary,
   },
 });

@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { localeTag } from '../../lib/i18n';
 import { brandGradient, colors, fonts, spacing } from '../../theme/tokens';
+import { NotificationBadge } from '../NotificationBadge';
 import { AppPressable } from '../ui/AppPressable';
 
 interface Props {
@@ -45,11 +46,7 @@ export function HomeHeader({ name, imageUrl, unreadCount, onPressBell, onPressAv
 
       <AppPressable onPress={onPressBell} accessibilityRole="button" accessibilityLabel={t('home.notifications')} style={styles.bell}>
         <MaterialCommunityIcons name="bell-outline" size={22} color={colors.onSurface} />
-        {unreadCount > 0 ? (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
-          </View>
-        ) : null}
+        <NotificationBadge count={unreadCount} />
       </AppPressable>
 
       <AppPressable
@@ -93,21 +90,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.surfaceContainer,
   },
-  badge: {
-    position: 'absolute',
-    top: 2,
-    right: 0,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#E5252A',
-    borderWidth: 1.5,
-    borderColor: colors.background,
-  },
-  badgeText: { fontFamily: fonts.bodyBold, fontSize: 10, lineHeight: 12, color: colors.onPrimary },
   avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   initials: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.onPrimary },
 });

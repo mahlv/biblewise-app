@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAction } from 'convex/react';
@@ -159,24 +159,13 @@ export default function PaywallScreen() {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <View style={styles.logo}>
-            <MaterialCommunityIcons name="book-open-page-variant-outline" size={32} color={colors.primary} />
+          <View style={styles.logo} accessibilityRole="image" accessibilityLabel={t('onboarding.logoLabel')}>
+            <Image source={require('../assets/bw logo/bw-logo-v1.png')} style={styles.logoImage} resizeMode="cover" />
           </View>
           <Text style={styles.title} accessibilityRole="header">
             {t('paywall.title')}
           </Text>
           <Text style={styles.subtitle}>{t('paywall.subtitle')}</Text>
-        </View>
-
-        <View style={styles.benefits}>
-          {BENEFIT_KEYS.map((key) => (
-            <View key={key} style={styles.benefit}>
-              <View style={styles.check}>
-                <MaterialCommunityIcons name="check" size={16} color={colors.tertiary} />
-              </View>
-              <Text style={styles.benefitText}>{t(key, { limit: MONTHLY_RECORDING_LIMITS.premium })}</Text>
-            </View>
-          ))}
         </View>
 
         {loadState === 'loading' ? (
@@ -221,6 +210,17 @@ export default function PaywallScreen() {
             ) : null}
           </View>
         ) : null}
+
+        <View style={styles.benefits}>
+          {BENEFIT_KEYS.map((key) => (
+            <View key={key} style={styles.benefit}>
+              <View style={styles.check}>
+                <MaterialCommunityIcons name="check" size={16} color={colors.tertiary} />
+              </View>
+              <Text style={styles.benefitText}>{t(key, { limit: MONTHLY_RECORDING_LIMITS.premium })}</Text>
+            </View>
+          ))}
+        </View>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -313,7 +313,8 @@ const styles = StyleSheet.create({
   closeButton: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.surfaceContainer, alignItems: 'center', justifyContent: 'center' },
   content: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, gap: spacing.xxl },
   header: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.sm },
-  logo: { width: 64, height: 64, borderRadius: radius.pill, backgroundColor: colors.surfaceContainerLowest, alignItems: 'center', justifyContent: 'center', ...shadow },
+  logo: { width: 84, height: 84, borderRadius: radius.pill, backgroundColor: colors.surfaceContainerLowest, alignItems: 'center', justifyContent: 'center', ...shadow },
+  logoImage: { width: 84, height: 84, borderRadius: radius.pill },
   title: { fontFamily: fonts.titleBold, fontSize: 30, color: colors.onSurface, textAlign: 'center', marginTop: spacing.md },
   subtitle: { fontFamily: fonts.body, fontSize: 15, color: colors.outline, textAlign: 'center' },
   benefits: { gap: spacing.sm },

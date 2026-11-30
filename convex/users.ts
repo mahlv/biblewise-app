@@ -95,6 +95,8 @@ export const getUserByAnonymousId = query({
       churchName: v.union(v.string(), v.null()),
       /** Resolved server-side so clients never need a public storageId -> URL lookup. */
       profileImageUrl: v.union(v.string(), v.null()),
+      /** Subscription plan (a missing value means `free`); set only by the server after checking RevenueCat. */
+      plan: v.union(v.literal('free'), v.literal('premium'), v.literal('church')),
       onboardingCompleted: v.boolean(),
       createdAt: v.number(),
     }),
@@ -118,6 +120,7 @@ export const getUserByAnonymousId = query({
       city: user.city ?? null,
       churchName: user.churchName ?? null,
       profileImageUrl: user.profileImageId ? await ctx.storage.getUrl(user.profileImageId) : null,
+      plan: user.plan ?? 'free',
       onboardingCompleted: user.onboardingCompleted,
       createdAt: user.createdAt,
     };

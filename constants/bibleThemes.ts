@@ -88,7 +88,7 @@ export function getTheme(id: string | null | undefined): BibleTheme {
   return BIBLE_THEMES.find((theme) => theme.id === id) ?? BIBLE_THEMES[0]!;
 }
 
-/** Premium themes are only applicable in dev builds until billing exists. */
-export function isThemeUnlocked(theme: BibleTheme): boolean {
-  return !theme.isPremium || __DEV__;
+/** Free themes are always available; premium ones need an active subscription. */
+export function isThemeUnlocked(theme: BibleTheme, isPremium: boolean): boolean {
+  return !theme.isPremium || isPremium;
 }

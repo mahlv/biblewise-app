@@ -42,10 +42,10 @@
       "readTitle": "Read",
       "readDescription": "Personalized Digital Bible",
       "listenTitle": "Listen",
-      "listenDescription": "Real Testimonies",
+      "listenDescription": "Past Summaries",
       "writeTitle": "Write",
       "writeDescription": "Your Own Story",
-      "consent": "By continuing, you agree to our Privacy Policy and Terms of Use."
+      "consent": "By continuing, you agree to our <privacy>Privacy Policy</privacy> and <terms>Terms of Use</terms>."
     },
     "age": {
       "title": "How old are you?",
@@ -56,7 +56,6 @@
       "step": "STEP 2 OF 2",
       "title": "What is your denomination?",
       "subtitle": "This helps us suggest Bible versions and reading plans that fit your journey.",
-      "default": "Default",
       "saveError": "We couldn't save right now. Check your connection and try again."
     },
     "denominations": {

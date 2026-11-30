@@ -42,10 +42,10 @@
       "readTitle": "Lies",
       "readDescription": "Personalisierte digitale Bibel",
       "listenTitle": "Hör zu",
-      "listenDescription": "Echte Zeugnisse",
+      "listenDescription": "Frühere Zusammenfassungen",
       "writeTitle": "Schreib",
       "writeDescription": "Deine eigene Geschichte",
-      "consent": "Mit dem Fortfahren stimmst du unserer Datenschutzerklärung und den Nutzungsbedingungen zu."
+      "consent": "Mit dem Fortfahren stimmst du unserer <privacy>Datenschutzerklärung</privacy> und den <terms>Nutzungsbedingungen</terms> zu."
     },
     "age": {
       "title": "Wie alt bist du?",
@@ -56,7 +56,6 @@
       "step": "SCHRITT 2 VON 2",
       "title": "Welcher Konfession gehörst du an?",
       "subtitle": "Das hilft uns, Bibelübersetzungen und Lesepläne vorzuschlagen, die zu deinem Weg passen.",
-      "default": "Standard",
       "saveError": "Speichern ist gerade nicht möglich. Prüfe deine Verbindung und versuche es erneut."
     },
     "denominations": {

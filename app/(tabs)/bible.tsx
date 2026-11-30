@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { requireOptionalNativeModule } from 'expo';
+import { router } from 'expo-router';
+import { useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { api } from '../../convex/_generated/api';
 import { BibleSearchBar } from '../../components/BibleSearchBar';
 import { BibleTopBar } from '../../components/BibleTopBar';
 import { BookPickerSheet } from '../../components/BookPickerSheet';
@@ -12,7 +15,10 @@ import { ThemePickerSheet } from '../../components/ThemePickerSheet';
 import { VerseList } from '../../components/VerseList';
 import { VerseSelectionToolbar } from '../../components/VerseSelectionToolbar';
 import { VersionPickerSheet } from '../../components/VersionPickerSheet';
+import { DEFAULT_THEME_ID, getTheme } from '../../constants/bibleThemes';
 import { useBible } from '../../hooks/useBible';
+import { usePlan } from '../../hooks/usePlan';
+import { useOnboarding } from '../../hooks/useOnboarding';
 import { readHighlights, saveHighlights, type VerseHighlights } from '../../lib/biblePreferences';
 import { useToast } from '../../hooks/useToast';
 import { clampPosition, getAdjacentChapter, loadVersion, parseReference } from '../../lib/bibleLoader';
@@ -24,9 +30,14 @@ type Sheet = 'version' | 'book' | 'theme' | null;
 
 /** Bible reading tab. */
 export default function BibleScreen() {
-  const { ready, versions, versionCode, theme, position, loadingVersionCode, setVersionCode, setThemeId, setPosition } = useBible();
+  const { ready, versions, versionCode, theme: savedTheme, position, loadingVersionCode, setVersionCode, setThemeId, setPosition } = useBible();
   const toast = useToast();
   const { t } = useTranslation();
+  const { anonymousId } = useOnboarding();
+  const { isPremium, loaded: planLoaded } = usePlan();
+  // A saved premium theme only shows while the subscription is active (e.g. it lapses after it expires).
+  const theme = savedTheme.isPremium && planLoaded && !isPremium ? getTheme(DEFAULT_THEME_ID) : savedTheme;
+  const unreadNotifications = useQuery(api.notifications.getUnreadCount, anonymousId ? { anonymousId } : 'skip') ?? 0;
 
   const [sheet, setSheet] = useState<Sheet>(null);
   const [query, setQuery] = useState('');
@@ -149,7 +160,8 @@ export default function BibleScreen() {
           bookLabel={`${book.id + 1} - ${book.name}`}
           onPressVersion={() => setSheet('version')}
           onPressBook={() => setSheet('book')}
-          onPressNotifications={() => toast(t('common.availableSoon'))}
+          unreadCount={unreadNotifications}
+          onPressNotifications={() => router.push('/notifications')}
           onPressTheme={() => setSheet('theme')}
         />
         <BibleSearchBar
@@ -232,7 +244,15 @@ export default function BibleScreen() {
         onSelect={(target) => goTo(target)}
         onClose={() => setSheet(null)}
       />
-      <ThemePickerSheet visible={sheet === 'theme'} appliedThemeId={theme.id} onApply={setThemeId} onClose={() => setSheet(null)} />
+      <ThemePickerSheet
+        visible={sheet === 'theme'}
+        appliedThemeId={theme.id}
+        isPremium={isPremium}
+        onApply={setThemeId}
+        // The sheet is a Modal: let it finish closing before the paywall is presented.
+        onRequestPaywall={() => setTimeout(() => router.push('/paywall'), 300)}
+        onClose={() => setSheet(null)}
+      />
     </SafeAreaView>
   );
 }

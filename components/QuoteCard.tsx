@@ -58,7 +58,7 @@ export function QuoteCard({ quote, attribution, dateLabel, style, width, capture
       </View>
 
       <View style={[styles.brand, { left: unit(24), bottom: unit(22), gap: unit(10) }]}>
-        <Image source={require('../assets/bw-logo.png')} style={{ width: unit(38), height: unit(38) }} resizeMode="contain" />
+        <Image source={require('../assets/bw-logo.png')} style={{ width: unit(38), height: unit(38), borderRadius: unit(19) }} resizeMode="cover" />
         <Text style={{ fontFamily: fonts.bodySemiBold, fontSize: unit(12), letterSpacing: unit(1.2), color: background.muted }}>BIBLEWISE</Text>
       </View>
     </View>

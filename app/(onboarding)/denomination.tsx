@@ -9,11 +9,7 @@ import { PrimaryButton } from '../../components/PrimaryButton';
 import { PrivacyNote } from '../../components/PrivacyNote';
 import { ProgressBar } from '../../components/ProgressBar';
 import { useOnboarding } from '../../hooks/useOnboarding';
-import {
-  DEFAULT_DENOMINATION,
-  DENOMINATIONS,
-  type Denomination,
-} from '../../lib/onboardingOptions';
+import { DENOMINATIONS, type Denomination } from '../../lib/onboardingOptions';
 import { colors, fonts } from '../../theme/tokens';
 import { onboardingStyles } from '../../theme/onboardingStyles';
 
@@ -33,17 +29,8 @@ export default function DenominationScreen() {
   const { draft, setDenomination, complete } = useOnboarding();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  /**
-   * Whether the user tapped an option on this step. The pre-selected default
-   * does not count, so the bar only completes after an explicit choice.
-   */
-  const [hasSelected, setHasSelected] = useState(false);
-  const progress = hasSelected ? 1 : 0.5;
-
-  const handleSelect = (denomination: Denomination) => {
-    setDenomination(denomination);
-    setHasSelected(true);
-  };
+  // Nothing is pre-selected: the bar only completes after an explicit choice.
+  const progress = draft.denomination ? 1 : 0.5;
 
   const handleComplete = async () => {
     setSaving(true);
@@ -83,9 +70,8 @@ export default function DenominationScreen() {
               key={denomination}
               label={t(`onboarding.denominations.${denomination}`)}
               icon={DENOMINATION_ICONS[denomination]}
-              badge={denomination === DEFAULT_DENOMINATION ? t('onboarding.denomination.default') : undefined}
               selected={draft.denomination === denomination}
-              onPress={() => handleSelect(denomination)}
+              onPress={() => setDenomination(denomination)}
             />
           ))}
         </View>
@@ -97,7 +83,7 @@ export default function DenominationScreen() {
             {error}
           </Text>
         ) : null}
-        <PrimaryButton label={t('common.continue')} loading={saving} disabled={!draft.ageRange} onPress={handleComplete} />
+        <PrimaryButton label={t('common.continue')} loading={saving} disabled={!draft.ageRange || !draft.denomination} onPress={handleComplete} />
         <PrivacyNote text={t('onboarding.privacy')} />
       </View>
     </SafeAreaView>

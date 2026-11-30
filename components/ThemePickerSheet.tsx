@@ -6,19 +6,21 @@ import { useTranslation } from 'react-i18next';
 import { BottomSheet } from './BottomSheet';
 import { ThemeRow } from './ThemeRow';
 import { BIBLE_THEMES, isThemeUnlocked } from '../constants/bibleThemes';
-import { useToast } from '../hooks/useToast';
 import { colors, fonts, radius, spacing } from '../theme/tokens';
 import { AppPressable } from './ui/AppPressable';
 
 interface Props {
   visible: boolean;
   appliedThemeId: string;
+  /** Active subscription: premium themes can be applied. */
+  isPremium: boolean;
   onApply: (themeId: string) => void;
+  /** Called instead of applying when a premium theme is picked without a subscription. */
+  onRequestPaywall: () => void;
   onClose: () => void;
 }
 
-export function ThemePickerSheet({ visible, appliedThemeId, onApply, onClose }: Props) {
-  const toast = useToast();
+export function ThemePickerSheet({ visible, appliedThemeId, isPremium, onApply, onRequestPaywall, onClose }: Props) {
   const { t } = useTranslation();
   const [pendingId, setPendingId] = useState(appliedThemeId);
 
@@ -30,12 +32,20 @@ export function ThemePickerSheet({ visible, appliedThemeId, onApply, onClose }: 
 
   const handlePressTheme = (id: string) => {
     const theme = BIBLE_THEMES.find((item) => item.id === id);
-    if (!theme) return;
-    if (!isThemeUnlocked(theme)) {
-      toast(t('common.availableSoon'));
+    if (theme) setPendingId(id);
+  };
+
+  // Premium themes can be previewed in the list, but applying one needs a subscription.
+  const handleApply = () => {
+    const pending = BIBLE_THEMES.find((item) => item.id === pendingId);
+    if (pending && !isThemeUnlocked(pending, isPremium)) {
+      setPendingId(appliedThemeId);
+      onClose();
+      onRequestPaywall();
       return;
     }
-    setPendingId(id);
+    onApply(pendingId);
+    onClose();
   };
 
   return (
@@ -52,16 +62,18 @@ export function ThemePickerSheet({ visible, appliedThemeId, onApply, onClose }: 
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <LinearGradient colors={['#FFE3EC', '#E4ECFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.banner}>
-          <MaterialCommunityIcons name="star-four-points" size={30} color={colors.primary} />
-          <View style={styles.bannerTexts}>
-            <Text style={styles.bannerTitle}>{t('bible.themePicker.premiumTitle')}</Text>
-            <Text style={styles.bannerBody}>{t('bible.themePicker.premiumBody')}</Text>
-          </View>
-          <AppPressable onPress={() => toast(t('common.availableSoon'))} accessibilityRole="button" style={styles.unlock}>
-            <Text style={styles.unlockText}>{t('bible.themePicker.unlock')}</Text>
-          </AppPressable>
-        </LinearGradient>
+        {isPremium ? null : (
+          <LinearGradient colors={['#FFE3EC', '#E4ECFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.banner}>
+            <MaterialCommunityIcons name="star-four-points" size={30} color={colors.primary} />
+            <View style={styles.bannerTexts}>
+              <Text style={styles.bannerTitle}>{t('bible.themePicker.premiumTitle')}</Text>
+              <Text style={styles.bannerBody}>{t('bible.themePicker.premiumBody')}</Text>
+            </View>
+            <AppPressable onPress={() => { close(); onRequestPaywall(); }} accessibilityRole="button" style={styles.unlock}>
+              <Text style={styles.unlockText}>{t('bible.themePicker.unlock')}</Text>
+            </AppPressable>
+          </LinearGradient>
+        )}
 
         <View style={styles.sectionRow}>
           <Text style={styles.section}>{t('bible.themePicker.section')}</Text>
@@ -74,7 +86,7 @@ export function ThemePickerSheet({ visible, appliedThemeId, onApply, onClose }: 
               key={theme.id}
               theme={theme}
               selected={theme.id === pendingId}
-              locked={!isThemeUnlocked(theme)}
+              locked={!isThemeUnlocked(theme, isPremium)}
               onPress={() => handlePressTheme(theme.id)}
             />
           ))}
@@ -83,10 +95,7 @@ export function ThemePickerSheet({ visible, appliedThemeId, onApply, onClose }: 
 
       <View style={styles.footer}>
         <AppPressable haptic="success"
-          onPress={() => {
-            onApply(pendingId);
-            onClose();
-          }}
+          onPress={handleApply}
           accessibilityRole="button"
           accessibilityLabel={t('bible.themePicker.apply')}
         >
@@ -95,9 +104,11 @@ export function ThemePickerSheet({ visible, appliedThemeId, onApply, onClose }: 
             <Text style={styles.applyText}>{t('bible.themePicker.apply')}</Text>
           </LinearGradient>
         </AppPressable>
-        <AppPressable onPress={() => toast(t('common.availableSoon'))} accessibilityRole="button">
-          <Text style={styles.trial}>{t('bible.themePicker.trial')}</Text>
-        </AppPressable>
+        {isPremium ? null : (
+          <AppPressable onPress={() => { close(); onRequestPaywall(); }} accessibilityRole="button">
+            <Text style={styles.trial}>{t('bible.themePicker.trial')}</Text>
+          </AppPressable>
+        )}
       </View>
     </BottomSheet>
   );

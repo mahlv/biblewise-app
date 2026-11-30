@@ -42,10 +42,10 @@
       "readTitle": "Lis",
       "readDescription": "Bible numérique personnalisée",
       "listenTitle": "Écoute",
-      "listenDescription": "Témoignages vrais",
+      "listenDescription": "Résumés passés",
       "writeTitle": "Écris",
       "writeDescription": "Ta propre histoire",
-      "consent": "En continuant, vous acceptez notre Politique de confidentialité et nos Conditions d'utilisation."
+      "consent": "En continuant, vous acceptez notre <privacy>Politique de confidentialité</privacy> et nos <terms>Conditions d'utilisation</terms>."
     },
     "age": {
       "title": "Quel âge avez-vous ?",
@@ -56,7 +56,6 @@
       "step": "ÉTAPE 2 SUR 2",
       "title": "Quelle est votre confession ?",
       "subtitle": "Cela nous aide à vous proposer des versions de la Bible et des plans de lecture adaptés à votre parcours.",
-      "default": "Par défaut",
       "saveError": "Impossible d'enregistrer pour le moment. Vérifiez votre connexion et réessayez."
     },
     "denominations": {

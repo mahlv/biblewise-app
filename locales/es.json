@@ -42,10 +42,10 @@
       "readTitle": "Lee",
       "readDescription": "Biblia digital personalizada",
       "listenTitle": "Escucha",
-      "listenDescription": "Testimonios reales",
+      "listenDescription": "Resúmenes anteriores",
       "writeTitle": "Escribe",
       "writeDescription": "Tu propia historia",
-      "consent": "Al continuar, aceptas nuestra Política de Privacidad y los Términos de Uso."
+      "consent": "Al continuar, aceptas nuestra <privacy>Política de Privacidad</privacy> y los <terms>Términos de Uso</terms>."
     },
     "age": {
       "title": "¿Cuántos años tienes?",
@@ -56,7 +56,6 @@
       "step": "PASO 2 DE 2",
       "title": "¿Cuál es tu denominación?",
       "subtitle": "Esto nos ayuda a sugerir versiones bíblicas y planes de lectura adecuados a tu camino.",
-      "default": "Predeterminada",
       "saveError": "No se pudo guardar ahora. Comprueba tu conexión e inténtalo de nuevo."
     },
     "denominations": {

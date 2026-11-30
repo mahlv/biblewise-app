@@ -16,7 +16,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { BrandLogo } from '../../components/BrandLogo';
 import type { IconName } from '../../components/OnboardingOption';
 import { PrimaryButton } from '../../components/PrimaryButton';
-import { PrivacyNote } from '../../components/PrivacyNote';
+import { ConsentNote } from '../../components/ConsentNote';
 import { colors, fonts, radius, shadow, spacing } from '../../theme/tokens';
 
 const HERO_IMAGE = require('../../assets/welcomescreen-background.png');
@@ -216,7 +216,7 @@ export default function WelcomeScreen() {
 
           <View style={styles.footer}>
             <PrimaryButton label={t('common.continue')} onPress={() => router.push('/age')} />
-            <PrivacyNote icon="check-circle" text={t('onboarding.welcome.consent')} />
+            <ConsentNote />
           </View>
         </View>
       </SafeAreaView>

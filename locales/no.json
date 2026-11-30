@@ -42,10 +42,10 @@
       "readTitle": "Les",
       "readDescription": "Personlig digital bibel",
       "listenTitle": "Lytt",
-      "listenDescription": "Ekte vitnesbyrd",
+      "listenDescription": "Tidligere sammendrag",
       "writeTitle": "Skriv",
       "writeDescription": "Din egen historie",
-      "consent": "Ved å fortsette godtar du personvernerklæringen og vilkårene våre."
+      "consent": "Ved å fortsette godtar du <privacy>personvernerklæringen</privacy> og <terms>vilkårene</terms> våre."
     },
     "age": {
       "title": "Hvor gammel er du?",
@@ -56,7 +56,6 @@
       "step": "STEG 2 AV 2",
       "title": "Hva er din kirketilhørighet?",
       "subtitle": "Dette hjelper oss å foreslå bibeloversettelser og leseplaner som passer for din vandring.",
-      "default": "Standard",
       "saveError": "Kunne ikke lagre akkurat nå. Sjekk tilkoblingen og prøv igjen."
     },
     "denominations": {

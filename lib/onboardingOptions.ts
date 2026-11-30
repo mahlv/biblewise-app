@@ -20,9 +20,6 @@ export const DENOMINATIONS = [
 ] as const;
 export type Denomination = (typeof DENOMINATIONS)[number];
 
-/** Pre-selected suggestion on step 2 (shows the "Padrão" badge). */
-export const DEFAULT_DENOMINATION: Denomination = 'evangelical';
-
 /** The user-facing names live in the translation files (`onboarding.denominations.<id>`). */
 
 export function isAgeRange(value: unknown): value is AgeRange {
