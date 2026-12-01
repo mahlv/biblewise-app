@@ -2,6 +2,8 @@ import { act } from 'react-test-renderer';
 import { changeLanguage } from '../lib/i18n';
 import {
   annualSavingsPercent,
+  formatPrice,
+  freeTrialInfo,
   hasFreeTrial,
   hasPremiumEntitlement,
   isUserCancelled,
@@ -15,7 +17,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   default: { getItem: () => Promise.resolve(null), setItem: () => Promise.resolve() },
 }));
 
-const pkg = (identifier: string, packageType: string, price: number, introPrice?: unknown): StorePackage => ({
+const pkg = (identifier: string, packageType: string, price: number, introPrice?: StorePackage['product']['introPrice']): StorePackage => ({
   identifier,
   packageType,
   product: { price, priceString: `$${price}`, currencyCode: 'USD', introPrice },
@@ -39,6 +41,12 @@ describe('paywall price maths', () => {
     expect(perMonthPrice(120, 'BRL')).toMatch(/R\$\s?10,00/);
   });
 
+  it('shows a free price as a bare zero in the store currency', async () => {
+    await act(() => changeLanguage('en'));
+    expect(formatPrice(0, 'USD')).toBe('$0');
+    expect(formatPrice(9.99, 'USD')).toBe('$9.99');
+  });
+
   it('falls back to plain digits for an unknown currency code', () => {
     expect(perMonthPrice(12, 'not-a-currency')).toBe('1.00 not-a-currency');
   });
@@ -56,9 +64,25 @@ describe('package helpers', () => {
   });
 
   it('detects a free trial from the store intro price', () => {
-    expect(hasFreeTrial(pkg('$rc_annual', 'ANNUAL', 69.99, { price: 0 }))).toBe(true);
+    expect(hasFreeTrial(pkg('$rc_annual', 'ANNUAL', 69.99, { price: 0, periodUnit: 'DAY', periodNumberOfUnits: 7 }))).toBe(true);
     expect(hasFreeTrial(pkg('$rc_annual', 'ANNUAL', 69.99, null))).toBe(false);
     expect(hasFreeTrial(null)).toBe(false);
+  });
+
+  it('words the free trial from the store period, never assuming one', () => {
+    const trial = (price: number, periodUnit?: string, periodNumberOfUnits?: number) =>
+      freeTrialInfo(pkg('$rc_monthly', 'MONTHLY', 9.99, { price, periodUnit, periodNumberOfUnits }));
+    expect(trial(0, 'DAY', 7)).toEqual({ unit: 'day', count: 7 });
+    expect(trial(0, 'WEEK', 1)).toEqual({ unit: 'day', count: 7 });
+    expect(trial(0, 'WEEK', 2)).toEqual({ unit: 'day', count: 14 });
+    expect(trial(0, 'MONTH', 1)).toEqual({ unit: 'month', count: 1 });
+    // A paid intro offer, an unknown or missing period, or no offer at all is not a free trial.
+    expect(trial(0.99, 'MONTH', 1)).toBeNull();
+    expect(trial(0, 'YEAR', 1)).toBeNull();
+    expect(trial(0, undefined, 7)).toBeNull();
+    expect(trial(0, 'DAY', 0)).toBeNull();
+    expect(freeTrialInfo(pkg('$rc_monthly', 'MONTHLY', 9.99))).toBeNull();
+    expect(freeTrialInfo(null)).toBeNull();
   });
 
   it('recognises a user cancellation and the premium entitlement', () => {

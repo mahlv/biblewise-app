@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Linking, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAction } from 'convex/react';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { api } from '../convex/_generated/api';
 import { AppPressable } from '../components/ui/AppPressable';
@@ -13,6 +14,8 @@ import { useToast } from '../hooks/useToast';
 import { haptics } from '../lib/haptics';
 import {
   annualSavingsPercent,
+  formatPrice,
+  freeTrialInfo,
   hasFreeTrial,
   loadPackages,
   perMonthPrice,
@@ -37,6 +40,15 @@ const BENEFIT_KEYS = [
 
 const REFRESH_RETRY_DELAY_MS = 1500;
 
+const HERO_IMAGE = require('../assets/paywall/paywall-bible-background.jpg');
+/** Visible hero height below the status bar; the image is square, so it is shifted to keep the Bible in view. */
+const HERO_BODY_HEIGHT = 230;
+/** Share of the (square) image height where the open Bible sits. */
+const HERO_FOCUS = 0.65;
+const LOGO_SIZE = 90;
+/** The page background fully transparent, so the fade does not turn grey on Android. */
+const BACKGROUND_TRANSPARENT = 'rgba(255,248,246,0)';
+
 /** Leaves the paywall: back to where it was opened from (Home or the recorder gate). */
 function leave() {
   if (router.canGoBack()) router.back();
@@ -49,6 +61,11 @@ export default function PaywallScreen() {
   const toast = useToast();
   const { anonymousId } = useOnboarding();
   const refreshPlan = useAction(api.subscriptions.refreshPlan);
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const heroHeight = HERO_BODY_HEIGHT + insets.top;
+  // Cover the hero with the square image, centred on the Bible instead of the middle of the picture.
+  const heroImageTop = Math.max(heroHeight - width, Math.min(0, heroHeight * 0.4 - width * HERO_FOCUS));
 
   const [packages, setPackages] = useState<PaywallPackages>({ annual: null, monthly: null });
   const [loadState, setLoadState] = useState<LoadState>('loading');
@@ -144,20 +161,43 @@ export default function PaywallScreen() {
 
   const openLink = (url: string) => void Linking.openURL(url).catch(() => undefined);
 
+  /** Free trial of a package, worded from what the store reports (null when there is none). */
+  const trialOf = (item: StorePackage | null): { duration: string; free: string } | null => {
+    const info = item ? freeTrialInfo(item) : null;
+    if (!item || !info) return null;
+    return {
+      duration: t(info.unit === 'day' ? 'paywall.trialDays' : 'paywall.trialMonths', { count: info.count }),
+      free: formatPrice(0, item.product.currencyCode),
+    };
+  };
+  const annualTrial = trialOf(annual);
+  const monthlyTrial = trialOf(monthly);
+  const chosenTrial = selected === 'annual' ? annualTrial : monthlyTrial;
+
   const ctaLabel = hasFreeTrial(chosen) ? t('paywall.ctaTrial') : t('paywall.ctaSubscribe');
-  const footer = chosen
-    ? t(selected === 'annual' ? 'paywall.renewsYearly' : 'paywall.renewsMonthly', { price: chosen.product.priceString })
-    : '';
+  const footer = !chosen
+    ? ''
+    : chosenTrial
+      ? t(selected === 'annual' ? 'paywall.trialFooterYearly' : 'paywall.trialFooterMonthly', {
+          duration: chosenTrial.duration,
+          price: chosen.product.priceString,
+        })
+      : t(selected === 'annual' ? 'paywall.renewsYearly' : 'paywall.renewsMonthly', { price: chosen.product.priceString });
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
-      <View style={styles.closeRow}>
-        <AppPressable onPress={leave} accessibilityRole="button" accessibilityLabel={t('paywall.close')} hitSlop={8} style={styles.closeButton}>
-          <MaterialCommunityIcons name="close" size={20} color={colors.onSurfaceVariant} />
-        </AppPressable>
-      </View>
-
+    <SafeAreaView style={styles.screen} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={[styles.hero, { height: heroHeight }]} accessible={false} importantForAccessibility="no-hide-descendants">
+          <Image
+            source={HERO_IMAGE}
+            style={{ position: 'absolute', left: 0, top: heroImageTop, width, height: width }}
+            resizeMode="cover"
+            accessibilityIgnoresInvertColors
+          />
+          <LinearGradient colors={['rgba(40,10,0,0.45)', 'rgba(40,10,0,0)']} style={styles.heroTopFade} pointerEvents="none" />
+          <LinearGradient colors={[BACKGROUND_TRANSPARENT, colors.background]} style={styles.heroBottomFade} pointerEvents="none" />
+        </View>
+
         <View style={styles.header}>
           <View style={styles.logo} accessibilityRole="image" accessibilityLabel={t('onboarding.logoLabel')}>
             <Image source={require('../assets/bw logo/bw-logo-v1.png')} style={styles.logoImage} resizeMode="cover" />
@@ -191,10 +231,15 @@ export default function PaywallScreen() {
                 selected={selected === 'annual'}
                 onPress={() => setSelected('annual')}
                 title={t('paywall.annual')}
-                subtitle={t('paywall.justPerMonth', { price: perMonthPrice(annual.product.price, annual.product.currencyCode) })}
+                subtitle={
+                  annualTrial
+                    ? t('paywall.thenPerYear', { price: annual.product.priceString })
+                    : t('paywall.justPerMonth', { price: perMonthPrice(annual.product.price, annual.product.currencyCode) })
+                }
                 subtitleAccent
-                price={annual.product.priceString}
-                unit={t('paywall.perYear')}
+                price={annualTrial ? annualTrial.free : annual.product.priceString}
+                unit={annualTrial ? undefined : t('paywall.perYear')}
+                priceNote={annualTrial ? t('paywall.trialBadge', { duration: annualTrial.duration }) : undefined}
                 badge={savings > 0 ? `${t('paywall.mostPopular')} • ${t('paywall.save', { percent: savings })}` : t('paywall.mostPopular')}
               />
             ) : null}
@@ -203,9 +248,10 @@ export default function PaywallScreen() {
                 selected={selected === 'monthly'}
                 onPress={() => setSelected('monthly')}
                 title={t('paywall.monthly')}
-                subtitle={t('paywall.billedMonthly')}
-                price={monthly.product.priceString}
-                unit={t('paywall.perMonth')}
+                subtitle={monthlyTrial ? t('paywall.thenPerMonth', { price: monthly.product.priceString }) : t('paywall.billedMonthly')}
+                price={monthlyTrial ? monthlyTrial.free : monthly.product.priceString}
+                unit={monthlyTrial ? undefined : t('paywall.perMonth')}
+                priceNote={monthlyTrial ? t('paywall.trialBadge', { duration: monthlyTrial.duration }) : undefined}
               />
             ) : null}
           </View>
@@ -222,6 +268,16 @@ export default function PaywallScreen() {
           ))}
         </View>
       </ScrollView>
+
+      <AppPressable
+        onPress={leave}
+        accessibilityRole="button"
+        accessibilityLabel={t('paywall.close')}
+        hitSlop={8}
+        style={[styles.closeButton, { top: insets.top + spacing.sm }]}
+      >
+        <MaterialCommunityIcons name="close" size={20} color={colors.onSurface} />
+      </AppPressable>
 
       <View style={styles.footer}>
         <AppPressable
@@ -274,11 +330,14 @@ interface PlanCardProps {
   subtitle: string;
   subtitleAccent?: boolean;
   price: string;
-  unit: string;
+  /** Missing for a free trial, where the price is "$0" and `priceNote` explains it. */
+  unit?: string;
+  /** Small line under the price, e.g. "Free 7 days". */
+  priceNote?: string;
   badge?: string;
 }
 
-function PlanCard({ selected, onPress, title, subtitle, subtitleAccent, price, unit, badge }: PlanCardProps) {
+function PlanCard({ selected, onPress, title, subtitle, subtitleAccent, price, unit, priceNote, badge }: PlanCardProps) {
   return (
     <AppPressable
       onPress={onPress}
@@ -286,7 +345,7 @@ function PlanCard({ selected, onPress, title, subtitle, subtitleAccent, price, u
       feedback="scale"
       accessibilityRole="radio"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${title}, ${price} ${unit}`}
+      accessibilityLabel={`${title}, ${price} ${priceNote ?? unit ?? ''}`.trim()}
       style={[styles.plan, selected && styles.planSelected]}
     >
       {badge ? (
@@ -299,25 +358,40 @@ function PlanCard({ selected, onPress, title, subtitle, subtitleAccent, price, u
         <Text style={styles.planTitle}>{title}</Text>
         <Text style={[styles.planSubtitle, subtitleAccent && styles.planSubtitleAccent]}>{subtitle}</Text>
       </View>
-      <Text style={styles.planPrice}>
-        {price}
-        <Text style={styles.planUnit}> {unit}</Text>
-      </Text>
+      <View style={styles.planPriceColumn}>
+        <Text style={styles.planPrice}>
+          {price}
+          {unit ? <Text style={styles.planUnit}> {unit}</Text> : null}
+        </Text>
+        {priceNote ? <Text style={styles.planPriceNote}>{priceNote}</Text> : null}
+      </View>
     </AppPressable>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  closeRow: { alignItems: 'flex-end', paddingHorizontal: spacing.xl, paddingTop: spacing.sm },
-  closeButton: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.surfaceContainer, alignItems: 'center', justifyContent: 'center' },
-  content: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, gap: spacing.xxl },
-  header: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.sm },
-  logo: { width: 84, height: 84, borderRadius: radius.pill, backgroundColor: colors.surfaceContainerLowest, alignItems: 'center', justifyContent: 'center', ...shadow },
-  logoImage: { width: 84, height: 84, borderRadius: radius.pill },
+  hero: { overflow: 'hidden', backgroundColor: colors.surfaceContainer },
+  heroTopFade: { position: 'absolute', top: 0, left: 0, right: 0, height: 90 },
+  heroBottomFade: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 110 },
+  closeButton: {
+    position: 'absolute',
+    right: spacing.xl,
+    width: 36,
+    height: 36,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  content: { paddingBottom: spacing.lg, gap: spacing.xxl },
+  // The logo straddles the bottom edge of the hero (half over the picture, half over the page).
+  header: { alignItems: 'center', gap: spacing.sm, marginTop: -(LOGO_SIZE / 2) - spacing.xxl, paddingHorizontal: spacing.xl },
+  logo: { width: LOGO_SIZE, height: LOGO_SIZE, borderRadius: radius.pill, backgroundColor: colors.surfaceContainerLowest, alignItems: 'center', justifyContent: 'center', ...shadow },
+  logoImage: { width: LOGO_SIZE - 6, height: LOGO_SIZE - 6, borderRadius: radius.pill },
   title: { fontFamily: fonts.titleBold, fontSize: 30, color: colors.onSurface, textAlign: 'center', marginTop: spacing.md },
   subtitle: { fontFamily: fonts.body, fontSize: 15, color: colors.outline, textAlign: 'center' },
-  benefits: { gap: spacing.sm },
+  benefits: { gap: spacing.sm, paddingHorizontal: spacing.xl },
   benefit: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -331,11 +405,11 @@ const styles = StyleSheet.create({
   },
   check: { width: 26, height: 26, borderRadius: radius.pill, backgroundColor: '#DDF3E3', alignItems: 'center', justifyContent: 'center' },
   benefitText: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.onSurface },
-  state: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl },
+  state: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl, paddingHorizontal: spacing.xl },
   stateText: { fontFamily: fonts.body, fontSize: 14, color: colors.onSurfaceVariant, textAlign: 'center' },
   retry: { paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.surfaceContainer },
   retryText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.primary },
-  plans: { gap: spacing.md, paddingTop: spacing.sm },
+  plans: { gap: spacing.md, paddingTop: spacing.sm, paddingHorizontal: spacing.xl },
   plan: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -357,7 +431,9 @@ const styles = StyleSheet.create({
   planTitle: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.onSurface },
   planSubtitle: { fontFamily: fonts.body, fontSize: 13, color: colors.outline },
   planSubtitleAccent: { fontFamily: fonts.bodySemiBold, color: colors.primary },
+  planPriceColumn: { alignItems: 'flex-end', gap: 2 },
   planPrice: { fontFamily: fonts.bodyBold, fontSize: 20, color: colors.onSurface },
+  planPriceNote: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.tertiary },
   planUnit: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.outline },
   footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.sm, gap: spacing.md },
   cta: {

@@ -27,18 +27,31 @@ export function startOfMonthUtc(now: number): number {
 /** Premium entitlement id configured in RevenueCat. */
 export const PREMIUM_ENTITLEMENT = 'premium';
 
+/** True when `value` is an ISO date string that lies after `now`. */
+function isFutureDate(value: unknown, now: number): boolean {
+  if (typeof value !== 'string') return false;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && time > now;
+}
+
 /**
  * Whether the `premium` entitlement of a RevenueCat REST subscriber response is active now.
- * `expires_date` is `null` for lifetime purchases; otherwise it is an ISO date that must be in the future.
+ *
+ * The v1 API has no "active" flag, so it is derived from the dates:
+ * - `expires_date` is `null` for lifetime purchases; otherwise it must be in the future;
+ * - while the store is retrying a failed renewal (Google Play grace period) `expires_date` has
+ *   already passed but `grace_period_expires_date` is still in the future, and the user keeps access.
+ * Account hold and expired subscriptions have neither, so they are not active.
  */
 export function isPremiumActive(subscriber: unknown, now: number): boolean {
   const entitlements = (subscriber as { entitlements?: unknown } | null | undefined)?.entitlements;
   if (typeof entitlements !== 'object' || entitlements === null) return false;
   const entitlement = (entitlements as Record<string, unknown>)[PREMIUM_ENTITLEMENT];
   if (typeof entitlement !== 'object' || entitlement === null) return false;
-  const expires = (entitlement as { expires_date?: unknown }).expires_date;
+  const { expires_date: expires, grace_period_expires_date: graceExpires } = entitlement as {
+    expires_date?: unknown;
+    grace_period_expires_date?: unknown;
+  };
   if (expires === null) return true;
-  if (typeof expires !== 'string') return false;
-  const time = Date.parse(expires);
-  return Number.isFinite(time) && time > now;
+  return isFutureDate(expires, now) || isFutureDate(graceExpires, now);
 }

@@ -18,9 +18,20 @@ export interface StorePackage {
     price: number;
     priceString: string;
     currencyCode: string;
-    /** Set when the store offers a free trial / intro price for this product. */
-    introPrice?: unknown;
+    /** Set when the store offers a free trial / intro price for this product (RevenueCat `PurchasesIntroPrice`). */
+    introPrice?: {
+      price?: number;
+      /** 'DAY' | 'WEEK' | 'MONTH' | 'YEAR' */
+      periodUnit?: string;
+      periodNumberOfUnits?: number;
+    } | null;
   };
+}
+
+/** Length of a free trial, already normalised to days or months (what the paywall can word precisely). */
+export interface FreeTrialInfo {
+  unit: 'day' | 'month';
+  count: number;
 }
 
 export interface PaywallPackages {
@@ -42,14 +53,20 @@ export function annualSavingsPercent(monthlyPrice: number, annualPrice: number):
   return Math.max(0, percent);
 }
 
+/** Amount formatted in the store currency and the app language (e.g. "$0.00" / "R$ 0,00"). */
+export function formatPrice(amount: number, currencyCode: string): string {
+  try {
+    // A free price reads better without decimals ("$0", not "$0.00").
+    const fractionDigits = amount === 0 ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {};
+    return new Intl.NumberFormat(localeTag(), { style: 'currency', currency: currencyCode, ...fractionDigits }).format(amount);
+  } catch {
+    return `${amount.toFixed(2)} ${currencyCode}`;
+  }
+}
+
 /** Monthly equivalent of the annual price, formatted in the store currency and the app language. */
 export function perMonthPrice(annualPrice: number, currencyCode: string): string {
-  const monthly = annualPrice / 12;
-  try {
-    return new Intl.NumberFormat(localeTag(), { style: 'currency', currency: currencyCode }).format(monthly);
-  } catch {
-    return `${monthly.toFixed(2)} ${currencyCode}`;
-  }
+  return formatPrice(annualPrice / 12, currencyCode);
 }
 
 /** Picks the annual and monthly packages (`$rc_annual` / `$rc_monthly`) of an offering. */
@@ -60,8 +77,24 @@ export function pickPackages(availablePackages: readonly StorePackage[] | null |
   return { annual: find('ANNUAL', '$rc_annual'), monthly: find('MONTHLY', '$rc_monthly') };
 }
 
+/**
+ * The free trial of a package, read from the store's intro price (never assumed).
+ * Only a price of zero counts; weeks become days. Anything it cannot word exactly
+ * (years, missing period, paid intro offers) returns null so the paywall shows the normal price.
+ */
+export function freeTrialInfo(item: StorePackage | null): FreeTrialInfo | null {
+  const intro = item?.product.introPrice;
+  if (!intro || intro.price !== 0) return null;
+  const units = intro.periodNumberOfUnits;
+  if (typeof units !== 'number' || !Number.isInteger(units) || units < 1) return null;
+  if (intro.periodUnit === 'DAY') return { unit: 'day', count: units };
+  if (intro.periodUnit === 'WEEK') return { unit: 'day', count: units * 7 };
+  if (intro.periodUnit === 'MONTH') return { unit: 'month', count: units };
+  return null;
+}
+
 export function hasFreeTrial(item: StorePackage | null): boolean {
-  return Boolean(item?.product.introPrice);
+  return freeTrialInfo(item) !== null;
 }
 
 /** RevenueCat sets `userCancelled` when the user dismisses the store sheet; that is not an error to show. */

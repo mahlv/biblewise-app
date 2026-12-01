@@ -33,6 +33,20 @@ describe('isPremiumActive (RevenueCat REST subscriber)', () => {
     expect(isPremiumActive({ entitlements: { premium: { expires_date: '2026-11-25T23:59:59Z' } } }, NOW)).toBe(false);
   });
 
+  it('keeps access while the store retries a failed renewal (grace period)', () => {
+    const expired = '2026-11-25T23:59:59Z';
+    // Expired, but the grace period runs until Dec 2: still premium.
+    expect(
+      isPremiumActive({ entitlements: { premium: { expires_date: expired, grace_period_expires_date: '2026-12-02T00:00:00Z' } } }, NOW),
+    ).toBe(true);
+    // Grace period over (or never had one): not premium.
+    expect(
+      isPremiumActive({ entitlements: { premium: { expires_date: expired, grace_period_expires_date: '2026-11-25T00:00:00Z' } } }, NOW),
+    ).toBe(false);
+    expect(isPremiumActive({ entitlements: { premium: { expires_date: expired, grace_period_expires_date: null } } }, NOW)).toBe(false);
+    expect(isPremiumActive({ entitlements: { premium: { expires_date: expired, grace_period_expires_date: 'not a date' } } }, NOW)).toBe(false);
+  });
+
   it('is not active without the premium entitlement or with malformed data', () => {
     expect(isPremiumActive({ entitlements: {} }, NOW)).toBe(false);
     expect(isPremiumActive({ entitlements: { other: { expires_date: null } } }, NOW)).toBe(false);

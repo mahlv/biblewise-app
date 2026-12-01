@@ -21,7 +21,7 @@ jest.mock('convex/react', () => ({ useAction: () => mockRefreshPlan }));
 jest.mock('react-native-safe-area-context', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { View } = require('react-native');
-  return { SafeAreaView: View };
+  return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 24, bottom: 0, left: 0, right: 0 }) };
 });
 
 jest.mock('../hooks/useOnboarding', () => ({ useOnboarding: () => ({ anonymousId: 'device-1' }) }));
@@ -99,6 +99,37 @@ describe('paywall screen', () => {
     const tree = await renderPaywall();
     await act(async () => pressable(tree, 'Premium Monthly').props.onPress());
     expect(texts(tree)).toContain('Cancel anytime. Renews at $9.99/mo.');
+  });
+
+  describe('free trial on the monthly plan', () => {
+    const monthlyTrial: StorePackage = {
+      ...monthly,
+      product: { ...monthly.product, introPrice: { price: 0, periodUnit: 'WEEK', periodNumberOfUnits: 1 } },
+    };
+
+    it('shows $0, the trial length and what it costs afterwards, all read from the store', async () => {
+      mockedLoad.mockResolvedValue({ annual, monthly: monthlyTrial });
+      const tree = await renderPaywall();
+      const all = texts(tree);
+      expect(all).toContain('$0');
+      expect(all).toContain('Free 7 days');
+      expect(all).toContain('then $9.99/mo');
+      // The paid price is not shown as the card price, and the annual card is untouched.
+      expect(all).not.toContain('$9.99');
+      expect(all).toContain('$69.99');
+
+      await act(async () => pressable(tree, 'Premium Monthly').props.onPress());
+      expect(texts(tree)).toContain('7 days free, then $9.99/month. Cancel anytime.');
+      expect(pressable(tree, 'Try for Free')).toBeTruthy();
+    });
+
+    it('keeps the normal price when the store reports no free trial', async () => {
+      const tree = await renderPaywall();
+      const all = texts(tree);
+      expect(all).toContain('$9.99');
+      expect(all).toContain('Billed monthly');
+      expect(all).not.toContain('Free 7 days');
+    });
   });
 
   it('buys the selected package, refreshes the plan on the server and leaves', async () => {
