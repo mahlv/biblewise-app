@@ -19,6 +19,10 @@ describe('quoteStyle', () => {
   it('shrinks the font for longer quotes', () => {
     expect(quoteBaseFontSize(60)).toBeGreaterThan(quoteBaseFontSize(200));
     expect(quoteBaseFontSize(200)).toBeGreaterThan(quoteBaseFontSize(500));
+    // Never grows with the length, down to the longest Bible verses (~550 characters).
+    const sizes = [60, 120, 200, 300, 400, 500, 560].map(quoteBaseFontSize);
+    expect([...sizes].sort((a, b) => b - a)).toEqual(sizes);
+    expect(quoteBaseFontSize(560)).toBeLessThan(quoteBaseFontSize(300));
   });
 
   it('adds typographic quotes exactly once', () => {

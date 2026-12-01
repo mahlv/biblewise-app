@@ -80,7 +80,10 @@ export function quoteBaseFontSize(length: number): number {
   if (length <= 140) return 23;
   if (length <= 220) return 20;
   if (length <= 320) return 17;
-  return 15;
+  if (length <= 420) return 15;
+  // The longest Bible verses (~550 characters) still have to fit the 4:5 post.
+  if (length <= 520) return 13;
+  return 12;
 }
 
 /** "20 OCT 2024" (month name in the app language); today when no timestamp is given. */

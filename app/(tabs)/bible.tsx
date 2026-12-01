@@ -3,7 +3,7 @@ import { requireOptionalNativeModule } from 'expo';
 import { router } from 'expo-router';
 import { useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../../convex/_generated/api';
 import { BibleSearchBar } from '../../components/BibleSearchBar';
@@ -11,22 +11,26 @@ import { BibleTopBar } from '../../components/BibleTopBar';
 import { BookPickerSheet } from '../../components/BookPickerSheet';
 import { ChapterNavigation } from '../../components/ChapterNavigation';
 import { QuickReferenceChips } from '../../components/QuickReferenceChips';
+import { QuoteShareSheet } from '../../components/QuoteShareSheet';
 import { ThemePickerSheet } from '../../components/ThemePickerSheet';
 import { VerseList } from '../../components/VerseList';
 import { VerseSelectionToolbar } from '../../components/VerseSelectionToolbar';
 import { VersionPickerSheet } from '../../components/VersionPickerSheet';
 import { DEFAULT_THEME_ID, getTheme } from '../../constants/bibleThemes';
 import { useBible } from '../../hooks/useBible';
-import { usePlan } from '../../hooks/usePlan';
 import { useOnboarding } from '../../hooks/useOnboarding';
+import { usePlan } from '../../hooks/usePlan';
+import { useQuoteStyle } from '../../hooks/useQuoteStyle';
 import { readHighlights, saveHighlights, type VerseHighlights } from '../../lib/biblePreferences';
 import { useToast } from '../../hooks/useToast';
 import { clampPosition, getAdjacentChapter, loadVersion, parseReference } from '../../lib/bibleLoader';
 import { haptics } from '../../lib/haptics';
+import { formatQuoteDate } from '../../lib/quoteStyle';
+import { buildVerseArt } from '../../lib/verseShare';
 import { colors, fonts, radius, spacing } from '../../theme/tokens';
 import type { ReadingPosition } from '../../types/bible';
 
-type Sheet = 'version' | 'book' | 'theme' | null;
+type Sheet = 'version' | 'book' | 'theme' | 'share' | null;
 
 /** Bible reading tab. */
 export default function BibleScreen() {
@@ -45,6 +49,8 @@ export default function BibleScreen() {
   const [selectedVerse, setSelectedVerse] = useState<number | null>(null);
 
   const [highlights, setHighlights] = useState<VerseHighlights>({});
+  // Look of the shareable verse art, shared with Home and the diary.
+  const [quoteStyle, changeQuoteStyle] = useQuoteStyle();
 
   useEffect(() => {
     readHighlights().then(setHighlights);
@@ -145,9 +151,20 @@ export default function BibleScreen() {
     toast(already ? t('bible.toast.highlightRemoved') : t('bible.toast.highlighted'));
   };
 
-  const handleShare = async () => {
-    const text = verseText();
-    if (text) await Share.share({ message: text }).catch(() => undefined);
+  // Sharing opens the art editor (free for every plan): the image carries the app name and site.
+  const selectedVerseData = chapter?.verses.find((item) => item.number === selectedVerse);
+  const verseArt =
+    book && chapter && selectedVerseData
+      ? buildVerseArt({
+          bookName: book.name,
+          chapter: safePosition.chapter,
+          verse: selectedVerseData.number,
+          text: selectedVerseData.text,
+          versionLabel: version.label,
+        })
+      : null;
+  const handleShare = () => {
+    if (verseArt) setSheet('share');
   };
 
   if (!ready || !book || !chapter) return <View style={[styles.screen, { backgroundColor: theme.background }]} />;
@@ -253,6 +270,17 @@ export default function BibleScreen() {
         onRequestPaywall={() => setTimeout(() => router.push('/paywall'), 300)}
         onClose={() => setSheet(null)}
       />
+      {verseArt ? (
+        <QuoteShareSheet
+          visible={sheet === 'share'}
+          onClose={() => setSheet(null)}
+          quote={verseArt.quote}
+          attribution={verseArt.attribution}
+          dateLabel={formatQuoteDate()}
+          style={quoteStyle}
+          onChangeStyle={changeQuoteStyle}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }
