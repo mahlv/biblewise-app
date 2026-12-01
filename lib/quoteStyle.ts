@@ -83,8 +83,8 @@ export function quoteBaseFontSize(length: number): number {
   return 15;
 }
 
-/** "20 OCT 2024" (month name in the app language). */
-export function formatQuoteDate(timestamp: number): string {
+/** "20 OCT 2024" (month name in the app language); today when no timestamp is given. */
+export function formatQuoteDate(timestamp: number = Date.now()): string {
   const date = new Date(timestamp);
   const month = new Intl.DateTimeFormat(localeTag(), { month: 'short' }).format(date).replace(/\.$/, '').toUpperCase();
   return `${String(date.getDate()).padStart(2, '0')} ${month} ${date.getFullYear()}`;

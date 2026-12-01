@@ -103,7 +103,6 @@
     },
     "quote": {
       "badge": "VERSE OF THE DAY",
-      "listen": "Listen to verse",
       "favorite": "Favorite",
       "unfavorite": "Remove from favorites",
       "unsave": "Remove from saved"

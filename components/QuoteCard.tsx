@@ -10,6 +10,7 @@ import {
   withQuoteMarks,
   type QuoteStyle,
 } from '../lib/quoteStyle';
+import { BRAND_NAME, WEBSITE_DISPLAY } from '../constants/brand';
 import { fonts } from '../theme/tokens';
 
 /** Reference width the sizes below were designed for; everything scales from it. */
@@ -57,9 +58,13 @@ export function QuoteCard({ quote, attribution, dateLabel, style, width, capture
         ) : null}
       </View>
 
-      <View style={[styles.brand, { left: unit(24), bottom: unit(22), gap: unit(10) }]}>
-        <Image source={require('../assets/bw-logo.png')} style={{ width: unit(38), height: unit(38), borderRadius: unit(19) }} resizeMode="cover" />
-        <Text style={{ fontFamily: fonts.bodySemiBold, fontSize: unit(12), letterSpacing: unit(1.2), color: background.muted }}>BIBLEWISE</Text>
+      {/* Every shared image carries the app name and site, which is how it spreads on social networks. */}
+      <View style={[styles.footer, { left: unit(24), right: unit(24), bottom: unit(22) }]}>
+        <View style={[styles.brand, { gap: unit(10) }]}>
+          <Image source={require('../assets/bw-logo.png')} style={{ width: unit(38), height: unit(38), borderRadius: unit(19) }} resizeMode="cover" />
+          <Text style={{ fontFamily: fonts.bodySemiBold, fontSize: unit(12), letterSpacing: unit(1.2), color: background.muted }}>{BRAND_NAME.toUpperCase()}</Text>
+        </View>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: unit(10.5), letterSpacing: unit(0.4), color: background.muted }}>{WEBSITE_DISPLAY}</Text>
       </View>
     </View>
   );
@@ -68,5 +73,6 @@ export function QuoteCard({ quote, attribution, dateLabel, style, width, capture
 const styles = StyleSheet.create({
   datePill: { position: 'absolute' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  brand: { position: 'absolute', flexDirection: 'row', alignItems: 'center' },
+  footer: { position: 'absolute', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  brand: { flexDirection: 'row', alignItems: 'center' },
 });

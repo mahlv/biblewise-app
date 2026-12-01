@@ -103,7 +103,6 @@
     },
     "quote": {
       "badge": "VERSÍCULO DEL DÍA",
-      "listen": "Escuchar versículo",
       "favorite": "Añadir a favoritos",
       "unfavorite": "Quitar de favoritos",
       "unsave": "Quitar de guardados"

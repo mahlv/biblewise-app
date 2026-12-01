@@ -1,8 +1,7 @@
-import { Share, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { useToast } from '../../hooks/useToast';
 import { colors, fonts, radius, spacing } from '../../theme/tokens';
 import { AppPressable } from '../ui/AppPressable';
 
@@ -11,6 +10,8 @@ interface Props {
   reference: string;
   favorite: boolean;
   bookmarked: boolean;
+  /** Opens the art editor (customize, share as an image, save to the gallery). */
+  onShare: () => void;
   onToggleFavorite: () => void;
   onToggleBookmark: () => void;
 }
@@ -18,13 +19,8 @@ interface Props {
 const CARD_GRADIENT = ['#7A2E1C', '#4A1D12', '#2A1410'] as const;
 
 /** "Frase do Dia": dark card with the daily verse, share and favorite/bookmark actions. */
-export function DailyQuoteCard({ quote, reference, favorite, bookmarked, onToggleFavorite, onToggleBookmark }: Props) {
-  const toast = useToast();
+export function DailyQuoteCard({ quote, reference, favorite, bookmarked, onShare, onToggleFavorite, onToggleBookmark }: Props) {
   const { t } = useTranslation();
-
-  const handleShare = () => {
-    Share.share({ message: `“${quote}”\n— ${reference}` }).catch(() => undefined);
-  };
 
   return (
     <LinearGradient colors={CARD_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.card}>
@@ -33,14 +29,6 @@ export function DailyQuoteCard({ quote, reference, favorite, bookmarked, onToggl
           <MaterialCommunityIcons name="star-four-points" size={12} color={colors.onPrimary} />
           <Text style={styles.badgeText}>{t('home.quote.badge')}</Text>
         </View>
-        <AppPressable
-          onPress={() => toast(t('common.comingSoon'))}
-          accessibilityRole="button"
-          accessibilityLabel={t('home.quote.listen')}
-          style={styles.roundButton}
-        >
-          <MaterialCommunityIcons name="volume-high" size={18} color={colors.onPrimary} />
-        </AppPressable>
       </View>
 
       <Text style={styles.quote}>“{quote}”</Text>
@@ -48,7 +36,7 @@ export function DailyQuoteCard({ quote, reference, favorite, bookmarked, onToggl
 
       <View style={styles.bottomRow}>
         <AppPressable
-          onPress={handleShare}
+          onPress={onShare}
           accessibilityRole="button"
           accessibilityLabel={t('common.share')}
           style={({ pressed }) => [styles.shareButton, pressed && { opacity: 0.85 }]}

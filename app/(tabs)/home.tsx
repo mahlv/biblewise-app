@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -10,13 +10,16 @@ import { HomeHeader } from '../../components/home/HomeHeader';
 import { QuickAccessGrid } from '../../components/home/QuickAccessGrid';
 import { RecentMemoryCard } from '../../components/home/RecentMemoryCard';
 import { WidgetBanner, type WidgetStatus } from '../../components/home/WidgetBanner';
+import { QuoteShareSheet } from '../../components/QuoteShareSheet';
 import { useBible } from '../../hooks/useBible';
+import { useQuoteStyle } from '../../hooks/useQuoteStyle';
 import { useStartRecording } from '../../hooks/useStartRecording';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useToast } from '../../hooks/useToast';
 import { useVerseMark } from '../../hooks/useVerseMark';
 import { useWidgetSettings } from '../../hooks/useWidgetSettings';
 import { getDailyVerse } from '../../lib/dailyVerse';
+import { formatQuoteDate } from '../../lib/quoteStyle';
 import { colors, fonts, spacing } from '../../theme/tokens';
 import { AppPressable } from '../../components/ui/AppPressable';
 
@@ -39,6 +42,9 @@ export default function HomeScreen() {
   const dailyVerse = useMemo(() => getDailyVerse(versionCode), [versionCode]);
   const [favorite, toggleFavorite] = useVerseMark('favorites', dailyVerse?.key);
   const [bookmarked, toggleBookmark] = useVerseMark('bookmarks', dailyVerse?.key);
+  // Customizable art of the verse, free for every plan: images posted on social networks advertise the app.
+  const [quoteStyle, changeQuoteStyle] = useQuoteStyle();
+  const [quoteSheetOpen, setQuoteSheetOpen] = useState(false);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -59,6 +65,7 @@ export default function HomeScreen() {
             reference={dailyVerse.reference}
             favorite={favorite}
             bookmarked={bookmarked}
+            onShare={() => setQuoteSheetOpen(true)}
             onToggleFavorite={toggleFavorite}
             onToggleBookmark={toggleBookmark}
           />
@@ -93,6 +100,18 @@ export default function HomeScreen() {
 
         <WidgetBanner status={widgetStatus} onAdjust={() => router.push('/widget/settings')} />
       </ScrollView>
+
+      {dailyVerse ? (
+        <QuoteShareSheet
+          visible={quoteSheetOpen}
+          onClose={() => setQuoteSheetOpen(false)}
+          quote={dailyVerse.text}
+          attribution={dailyVerse.reference}
+          dateLabel={formatQuoteDate()}
+          style={quoteStyle}
+          onChangeStyle={changeQuoteStyle}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

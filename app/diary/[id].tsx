@@ -12,9 +12,9 @@ import { ProgressBar } from '../../components/ProgressBar';
 import { QuoteCard } from '../../components/QuoteCard';
 import { QuoteShareSheet } from '../../components/QuoteShareSheet';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
-import { DEFAULT_QUOTE_STYLE, formatQuoteDate, type QuoteStyle } from '../../lib/quoteStyle';
-import { readQuoteStyle, saveQuoteStyle } from '../../lib/quoteStylePreferences';
+import { useState } from 'react';
+import { formatQuoteDate } from '../../lib/quoteStyle';
+import { useQuoteStyle } from '../../hooks/useQuoteStyle';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useToast } from '../../hooks/useToast';
 import { haptics } from '../../lib/haptics';
@@ -40,18 +40,9 @@ export default function RecordingDetailScreen() {
   const playerStatus = useAudioPlayerStatus(player);
 
   const { width: screenWidth } = useWindowDimensions();
-  const [quoteStyle, setQuoteStyle] = useState<QuoteStyle>(DEFAULT_QUOTE_STYLE);
+  const [quoteStyle, changeQuoteStyle] = useQuoteStyle();
   const [quoteSheetOpen, setQuoteSheetOpen] = useState(false);
   const [preparingAudio, setPreparingAudio] = useState(false);
-
-  useEffect(() => {
-    readQuoteStyle().then(setQuoteStyle);
-  }, []);
-
-  const changeQuoteStyle = (next: QuoteStyle) => {
-    setQuoteStyle(next);
-    void saveQuoteStyle(next);
-  };
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/diary'));
 
