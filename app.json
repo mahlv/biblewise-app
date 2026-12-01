@@ -92,6 +92,15 @@
       "expo-asset",
       "expo-localization",
       [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "note": "Source maps are uploaded in the EAS build with the SENTRY_AUTH_TOKEN env var.",
+          "project": "bible-word",
+          "organization": "sesh-ci"
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",

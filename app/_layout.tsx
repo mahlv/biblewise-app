@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import * as Sentry from '@sentry/react-native';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -17,6 +18,7 @@ import { BibleProvider } from '../hooks/useBible';
 import { ToastProvider } from '../hooks/useToast';
 import { OnboardingProvider, useOnboarding } from '../hooks/useOnboarding';
 import { loadHapticsPreference } from '../lib/haptics';
+import { initSentry } from '../lib/sentry';
 import { useSubscriptionSync } from '../hooks/useSubscriptionSync';
 import { loadLanguagePreference } from '../lib/i18n';
 import { syncWidget } from '../lib/widgetSync';
@@ -49,10 +51,13 @@ const convex = new ConvexReactClient(convexUrl, {
   unsavedChangesWarning: false,
 });
 
+// Error reporting starts before anything renders, so startup crashes are captured too.
+initSentry();
+
 // Keep the native splash screen until fonts and onboarding state are ready.
 SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
+function RootLayout() {
   return (
     <ConvexProvider client={convex}>
       <SafeAreaProvider>
@@ -68,6 +73,9 @@ export default function RootLayout() {
     </ConvexProvider>
   );
 }
+
+// Reports unhandled render errors and adds navigation breadcrumbs.
+export default Sentry.wrap(RootLayout);
 
 function RootNavigator() {
   const [fontsLoaded, fontError] = useFonts({

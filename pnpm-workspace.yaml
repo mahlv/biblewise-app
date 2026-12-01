@@ -4,9 +4,13 @@
 # Recusar com `false` tambem silencia o ERR_PNPM_IGNORED_BUILDS do strictDepBuilds.
 # Mesmo raciocinio para o unrs-resolver (via eslint-config-expo): o binario vem
 # de @unrs/resolver-binding-win32-x64-msvc e o postinstall e so um fallback.
+# Mesmo raciocinio para o @sentry/cli: o binario vem do pacote de plataforma
+# (@sentry/cli-win32-x64, @sentry/cli-linux-x64 no EAS); o postinstall so baixa
+# o binario quando esse pacote falta.
 allowBuilds:
   esbuild: false
   unrs-resolver: false
+  '@sentry/cli': false
 minimumReleaseAgeExclude:
   - expo-constants@57.0.20
   - expo-modules-core@57.0.20
