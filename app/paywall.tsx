@@ -12,6 +12,7 @@ import { PRIVACY_POLICY_URL, TERMS_OF_USE_URL } from '../constants/legal';
 import { useOnboarding } from '../hooks/useOnboarding';
 import { useToast } from '../hooks/useToast';
 import { haptics } from '../lib/haptics';
+import { openManageSubscription } from '../lib/manageSubscription';
 import {
   annualSavingsPercent,
   formatPrice,
@@ -69,7 +70,7 @@ export default function PaywallScreen() {
 
   const [packages, setPackages] = useState<PaywallPackages>({ annual: null, monthly: null });
   const [loadState, setLoadState] = useState<LoadState>('loading');
-  const [selected, setSelected] = useState<PlanId>('annual');
+  const [selected, setSelected] = useState<PlanId>('monthly');
   const [purchasing, setPurchasing] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const busy = purchasing || restoring;
@@ -83,7 +84,8 @@ export default function PaywallScreen() {
         if (cancelled) return;
         if (!loaded.annual && !loaded.monthly) throw new Error('No packages');
         setPackages(loaded);
-        setSelected(loaded.annual ? 'annual' : 'monthly');
+        // The monthly plan (with the free trial) comes pre-selected.
+        setSelected(loaded.monthly ? 'monthly' : 'annual');
         setLoadState('ready');
       })
       .catch(() => {
@@ -240,18 +242,20 @@ export default function PaywallScreen() {
                 price={annualTrial ? annualTrial.free : annual.product.priceString}
                 unit={annualTrial ? undefined : t('paywall.perYear')}
                 priceNote={annualTrial ? t('paywall.trialBadge', { duration: annualTrial.duration }) : undefined}
-                badge={savings > 0 ? `${t('paywall.mostPopular')} • ${t('paywall.save', { percent: savings })}` : t('paywall.mostPopular')}
+                badge={savings > 0 ? t('paywall.save', { percent: savings }) : undefined}
               />
             ) : null}
             {monthly ? (
               <PlanCard
                 selected={selected === 'monthly'}
                 onPress={() => setSelected('monthly')}
-                title={t('paywall.monthly')}
+                // "Free" only when the store really offers a trial to this account.
+                title={monthlyTrial ? t('paywall.freePlan') : t('paywall.monthly')}
                 subtitle={monthlyTrial ? t('paywall.thenPerMonth', { price: monthly.product.priceString }) : t('paywall.billedMonthly')}
                 price={monthlyTrial ? monthlyTrial.free : monthly.product.priceString}
                 unit={monthlyTrial ? undefined : t('paywall.perMonth')}
                 priceNote={monthlyTrial ? t('paywall.trialBadge', { duration: monthlyTrial.duration }) : undefined}
+                badge={t('paywall.mostPopular')}
               />
             ) : null}
           </View>
@@ -308,6 +312,10 @@ export default function PaywallScreen() {
         <View style={styles.links}>
           <AppPressable onPress={() => void handleRestore()} disabled={busy} accessibilityRole="button" accessibilityLabel={t('paywall.restore')}>
             <Text style={styles.link}>{restoring ? t('paywall.loading') : t('paywall.restore')}</Text>
+          </AppPressable>
+          <Text style={styles.dot}>•</Text>
+          <AppPressable onPress={openManageSubscription} accessibilityRole="link" accessibilityLabel={t('paywall.manage')}>
+            <Text style={styles.link}>{t('paywall.manage')}</Text>
           </AppPressable>
           <Text style={styles.dot}>•</Text>
           <AppPressable onPress={() => openLink(TERMS_OF_USE_URL)} accessibilityRole="link" accessibilityLabel={t('paywall.terms')}>
@@ -409,7 +417,7 @@ const styles = StyleSheet.create({
   stateText: { fontFamily: fonts.body, fontSize: 14, color: colors.onSurfaceVariant, textAlign: 'center' },
   retry: { paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.surfaceContainer },
   retryText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.primary },
-  plans: { gap: spacing.md, paddingTop: spacing.sm, paddingHorizontal: spacing.xl },
+  plans: { gap: spacing.xl, paddingTop: spacing.sm, paddingHorizontal: spacing.xl },
   plan: {
     flexDirection: 'row',
     alignItems: 'center',

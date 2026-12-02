@@ -1,4 +1,4 @@
-import { Alert, Text } from 'react-native';
+import { Alert, Linking, Text } from 'react-native';
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 import PaywallScreen from '../app/paywall';
 import { AppPressable } from '../components/ui/AppPressable';
@@ -90,15 +90,19 @@ describe('paywall screen', () => {
     expect(all).toContain('$9.99');
     expect(all).toContain(' /mo');
     expect(all).toContain('Just $5.83/mo');
-    expect(all).toContain('MOST POPULAR • SAVE 42%');
-    expect(all).toContain('Cancel anytime. Renews at $69.99/yr.');
+    expect(all).toContain('1 year');
+    expect(all).toContain('1 month');
+    expect(all).toContain('SAVE 42%');
+    expect(all).toContain('MOST POPULAR');
+    // Monthly comes pre-selected.
+    expect(all).toContain('Cancel anytime. Renews at $9.99/mo.');
     expect(all).toContain('Up to 10 recordings per month');
   });
 
   it('follows the selected plan in the renewal text', async () => {
     const tree = await renderPaywall();
-    await act(async () => pressable(tree, 'Premium Monthly').props.onPress());
-    expect(texts(tree)).toContain('Cancel anytime. Renews at $9.99/mo.');
+    await act(async () => pressable(tree, '1 year').props.onPress());
+    expect(texts(tree)).toContain('Cancel anytime. Renews at $69.99/yr.');
   });
 
   describe('free trial on the monthly plan', () => {
@@ -111,6 +115,7 @@ describe('paywall screen', () => {
       mockedLoad.mockResolvedValue({ annual, monthly: monthlyTrial });
       const tree = await renderPaywall();
       const all = texts(tree);
+      expect(all).toContain('Free');
       expect(all).toContain('$0');
       expect(all).toContain('Free 7 days');
       expect(all).toContain('then $9.99/mo');
@@ -118,8 +123,7 @@ describe('paywall screen', () => {
       expect(all).not.toContain('$9.99');
       expect(all).toContain('$69.99');
 
-      await act(async () => pressable(tree, 'Premium Monthly').props.onPress());
-      expect(texts(tree)).toContain('7 days free, then $9.99/month. Cancel anytime.');
+      expect(all).toContain('7 days free, then $9.99/month. Cancel anytime.');
       expect(pressable(tree, 'Try for Free')).toBeTruthy();
     });
 
@@ -128,6 +132,7 @@ describe('paywall screen', () => {
       const all = texts(tree);
       expect(all).toContain('$9.99');
       expect(all).toContain('Billed monthly');
+      expect(all).not.toContain('Free');
       expect(all).not.toContain('Free 7 days');
     });
   });
@@ -137,7 +142,7 @@ describe('paywall screen', () => {
     const tree = await renderPaywall();
     await act(async () => pressable(tree, 'Subscribe').props.onPress());
     await flush();
-    expect(mockedPurchase).toHaveBeenCalledWith(annual);
+    expect(mockedPurchase).toHaveBeenCalledWith(monthly);
     expect(mockRefreshPlan).toHaveBeenCalledWith({ anonymousId: 'device-1' });
     expect(mockToast).toHaveBeenCalledWith('Premium activated. Thank you!');
     expect(mockBack).toHaveBeenCalled();
@@ -168,6 +173,13 @@ describe('paywall screen', () => {
     await act(async () => pressable(tree, 'Restore').props.onPress?.());
     expect(Alert.alert).toHaveBeenCalledWith('Restore Purchases', expect.stringContaining("didn't find"));
     expect(mockBack).not.toHaveBeenCalled();
+  });
+
+  it('links to the store page where the subscription is managed', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const tree = await renderPaywall();
+    await act(async () => pressable(tree, 'Manage subscription').props.onPress());
+    expect(openURL).toHaveBeenCalledWith(expect.stringMatching(/subscriptions/));
   });
 
   it('offers a retry when the store cannot be reached', async () => {

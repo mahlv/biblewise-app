@@ -24,6 +24,7 @@ import { ProfileTextField } from '../../components/ProfileTextField';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useToast } from '../../hooks/useToast';
 import { haptics, isHapticsEnabled, setHapticsEnabled } from '../../lib/haptics';
+import { openManageSubscription } from '../../lib/manageSubscription';
 import { AGE_RANGES, type AgeRange } from '../../lib/onboardingOptions';
 import { isMissingNativeModule, pickAndUploadProfileImage } from '../../lib/profileImage';
 import { syncWidget } from '../../lib/widgetSync';
@@ -259,6 +260,22 @@ export default function EditProfileScreen() {
                 accessibilityLabel={t('profile.haptics')}
               />
             </View>
+
+            {/* Only subscribers have something to manage; the church plan is not sold through the store. */}
+            {user?.plan === 'premium' ? (
+              <AppPressable
+                onPress={openManageSubscription}
+                accessibilityRole="link"
+                accessibilityLabel={t('paywall.manage')}
+                style={styles.preference}
+              >
+                <View style={styles.preferenceTexts}>
+                  <Text style={styles.preferenceTitle}>{t('paywall.manage')}</Text>
+                  <Text style={styles.preferenceBody}>{t('paywall.manageHint')}</Text>
+                </View>
+                <MaterialCommunityIcons name="open-in-new" size={20} color={colors.outline} />
+              </AppPressable>
+            ) : null}
           </ScrollView>
 
           <View style={styles.footer}>
