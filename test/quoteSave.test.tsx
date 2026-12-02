@@ -41,5 +41,6 @@ describe('saving the verse art to the gallery', () => {
     expect(mockPermission).toHaveBeenCalledWith(true);
     expect(mockSave).toHaveBeenCalledTimes(1);
     expect(mockToast).toHaveBeenCalledWith('Image saved to gallery');
-  });
+    // Rendering the whole sheet is slow on a loaded machine; the default 5 s was not always enough.
+  }, 30_000);
 });

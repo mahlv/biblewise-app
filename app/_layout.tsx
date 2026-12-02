@@ -19,6 +19,7 @@ import { ToastProvider } from '../hooks/useToast';
 import { OnboardingProvider, useOnboarding } from '../hooks/useOnboarding';
 import { loadHapticsPreference } from '../lib/haptics';
 import { initSentry } from '../lib/sentry';
+import { useMissingUserRecovery } from '../hooks/useMissingUserRecovery';
 import { useSubscriptionSync } from '../hooks/useSubscriptionSync';
 import { loadLanguagePreference } from '../lib/i18n';
 import { syncWidget } from '../lib/widgetSync';
@@ -115,6 +116,8 @@ function RootNavigator() {
 
   // RevenueCat setup (identified by the device anonymousId) and plan refresh, once onboarding is done.
   useSubscriptionSync(anonymousId, isReady && completed);
+  // Back to onboarding if the user saved on the device does not exist on the server.
+  useMissingUserRecovery();
 
   if (!isReady) return null;
 
