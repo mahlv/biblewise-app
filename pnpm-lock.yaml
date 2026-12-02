@@ -126,6 +126,9 @@ importers:
       '@fission-ai/openspec':
         specifier: ^1.13.2
         version: 1.13.2(@types/node@26.6.3)
+      '@sentry/cli':
+        specifier: 2.58.4
+        version: 2.58.4(supports-color@8.1.1)
       '@types/jest':
         specifier: 29.5.14
         version: 29.5.14
