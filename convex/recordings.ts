@@ -5,7 +5,7 @@ import { internalAction, internalMutation, mutation, query } from './_generated/
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import { MEETING_TYPES, recordingStatusValidator, recordingSummaryValidator } from './schema';
 import { MAX_AUDIO_BYTES, MAX_RECORDING_SECONDS, parseSummary } from '../lib/recordingSummary';
-import { monthlyLimitFor, startOfMonthUtc } from '../lib/subscriptionLimits';
+import { MONTHLY_RECORDING_LIMITS, monthlyLimitFor, refundsMonthlySlot, startOfMonthUtc } from '../lib/subscriptionLimits';
 import {
   appError,
   DEFAULT_SUMMARY_LANGUAGE,
@@ -61,21 +61,30 @@ async function countRecentRecordings(ctx: Ctx, anonymousId: string): Promise<num
   return recent.filter((item) => item.createdAt >= since).length;
 }
 
-/** Recordings created since `monthStart`, capped at `limit + 1` (enough to know whether the limit is reached). */
-async function countRecordingsSince(ctx: Ctx, anonymousId: string, monthStart: number, limit: number): Promise<number> {
+/**
+ * AI recordings used since `monthStart`: the counter on the user, so deleting a recording does not
+ * give another one. Before the counter exists for the month, the recordings already there are counted
+ * (read only up to the highest plan limit).
+ */
+async function recordingsThisMonth(ctx: Ctx, user: Doc<'users'>, monthStart: number): Promise<number> {
+  if (user.recordingUsage?.monthStart === monthStart) return user.recordingUsage.count;
   const recent = await ctx.db
     .query('recordings')
-    .withIndex('by_anonymous_id', (q) => q.eq('anonymousId', anonymousId))
+    .withIndex('by_anonymous_id', (q) => q.eq('anonymousId', user.anonymousId))
     .order('desc')
-    .take(limit + 1);
+    .take(Math.max(...Object.values(MONTHLY_RECORDING_LIMITS)));
   return recent.filter((item) => item.createdAt >= monthStart).length;
 }
 
-/** Monthly plan limit (free 1, premium 10). The app only mirrors this check; the server is the authority. */
-async function assertWithinMonthlyLimit(ctx: Ctx, user: Doc<'users'>): Promise<void> {
-  const limit = monthlyLimitFor(user.plan);
-  const used = await countRecordingsSince(ctx, user.anonymousId, startOfMonthUtc(Date.now()), limit);
-  if (used >= limit) throw appError('limitReached');
+/**
+ * Monthly plan limit (free 1, premium 10). The app only mirrors this check; the server is the authority.
+ * Returns what is already used, so the caller can count the new recording.
+ */
+async function assertWithinMonthlyLimit(ctx: Ctx, user: Doc<'users'>): Promise<{ monthStart: number; used: number }> {
+  const monthStart = startOfMonthUtc(Date.now());
+  const used = await recordingsThisMonth(ctx, user, monthStart);
+  if (used >= monthlyLimitFor(user.plan)) throw appError('limitReached');
+  return { monthStart, used };
 }
 
 function cleanField(value: string | undefined): string | undefined {
@@ -115,7 +124,7 @@ export const createRecording = mutation({
     if (!Number.isFinite(args.durationSeconds) || args.durationSeconds < 1 || args.durationSeconds > MAX_RECORDING_SECONDS) {
       throw appError('recordingDurationInvalid');
     }
-    await assertWithinMonthlyLimit(ctx, user);
+    const month = await assertWithinMonthlyLimit(ctx, user);
     if ((await countRecentRecordings(ctx, args.anonymousId)) >= MAX_RECORDINGS_PER_DAY) {
       throw appError('dailyRecordingLimit');
     }
@@ -140,6 +149,8 @@ export const createRecording = mutation({
       createdAt: now,
       updatedAt: now,
     });
+
+    await ctx.db.patch('users', user._id, { recordingUsage: { monthStart: month.monthStart, count: month.used + 1 } });
 
     await ctx.scheduler.runAfter(0, internal.recordings.transcribeAndSummarize, { recordingId });
     return recordingId;
@@ -170,7 +181,7 @@ export const getUsage = query({
     // A reactive query must not throw while the user is still being created: report "unknown".
     if (!user || !user.onboardingCompleted) return null;
     const limit = monthlyLimitFor(user.plan);
-    const used = await countRecordingsSince(ctx, args.anonymousId, args.monthStart, limit);
+    const used = await recordingsThisMonth(ctx, user, args.monthStart);
     return { plan: user.plan ?? 'free', used: Math.min(used, limit), limit, canRecord: used < limit };
   },
 });
@@ -336,6 +347,17 @@ export const deleteRecording = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const recording = await requireOwnedRecording(ctx, args.anonymousId, args.recordingId);
+
+    // Write the month's counter down before the row disappears, so deleting does not free a slot
+    // (unless the processing failed on our side).
+    const monthStart = startOfMonthUtc(Date.now());
+    if (recording.createdAt >= monthStart) {
+      const user = await requireUser(ctx, args.anonymousId);
+      const used = await recordingsThisMonth(ctx, user, monthStart);
+      const refund = refundsMonthlySlot(recording.status, recording.error) ? 1 : 0;
+      await ctx.db.patch('users', user._id, { recordingUsage: { monthStart, count: Math.max(0, used - refund) } });
+    }
+
     await ctx.storage.delete(recording.audioStorageId);
     await ctx.db.delete('recordings', args.recordingId);
     return null;

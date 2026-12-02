@@ -18,6 +18,26 @@ export function monthlyLimitFor(plan: Plan | null | undefined): number {
   return MONTHLY_RECORDING_LIMITS[plan ?? 'free'];
 }
 
+/** Prayer wall posts (requests and testimonies together) a free account may publish per calendar month (UTC). */
+export const FREE_MONTHLY_POST_LIMIT = 5;
+
+/** `null` means no monthly limit (the daily anti-spam limit still applies to everyone). */
+export function monthlyPostLimitFor(plan: Plan | null | undefined): number | null {
+  return (plan ?? 'free') === 'free' ? FREE_MONTHLY_POST_LIMIT : null;
+}
+
+/** Pipeline failures that are our side's fault (codes stored in `recordings.error`). */
+const REFUNDABLE_FAILURES: readonly string[] = ['transcribeFailed', 'summaryFailed', 'notConfigured', 'unexpected'];
+
+/**
+ * Whether deleting a recording gives its monthly slot back: only when processing failed because of the
+ * service. A successful recording never refunds (that would allow unlimited use by deleting), and
+ * neither does audio without speech, which the user controls and which still costs a transcription.
+ */
+export function refundsMonthlySlot(status: string, error: string | undefined): boolean {
+  return status === 'failed' && error !== undefined && REFUNDABLE_FAILURES.includes(error);
+}
+
 /** Epoch ms of the first instant of the calendar month (UTC) that contains `now`. */
 export function startOfMonthUtc(now: number): number {
   const date = new Date(now);

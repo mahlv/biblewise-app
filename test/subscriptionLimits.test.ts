@@ -1,4 +1,4 @@
-import { isPremiumActive, monthlyLimitFor, startOfMonthUtc } from '../lib/subscriptionLimits';
+import { isPremiumActive, monthlyLimitFor, monthlyPostLimitFor, refundsMonthlySlot, startOfMonthUtc } from '../lib/subscriptionLimits';
 
 describe('monthly limits', () => {
   it('gives free users 1 recording and premium users 10', () => {
@@ -18,6 +18,29 @@ describe('monthly limits', () => {
     // Last millisecond of a month still belongs to that month; the next one starts the new month.
     expect(startOfMonthUtc(Date.UTC(2026, 11, 1) - 1)).toBe(Date.UTC(2026, 10, 1));
     expect(startOfMonthUtc(Date.UTC(2026, 11, 1))).toBe(Date.UTC(2026, 11, 1));
+  });
+});
+
+describe('prayer wall monthly posts', () => {
+  it('limits only the free plan (a missing plan is free)', () => {
+    expect(monthlyPostLimitFor('free')).toBe(5);
+    expect(monthlyPostLimitFor(undefined)).toBe(5);
+    expect(monthlyPostLimitFor('premium')).toBeNull();
+    expect(monthlyPostLimitFor('church')).toBeNull();
+  });
+});
+
+describe('deleting a recording', () => {
+  it('gives the monthly slot back only when processing failed on our side', () => {
+    expect(refundsMonthlySlot('failed', 'transcribeFailed')).toBe(true);
+    expect(refundsMonthlySlot('failed', 'summaryFailed')).toBe(true);
+    expect(refundsMonthlySlot('failed', 'notConfigured')).toBe(true);
+    expect(refundsMonthlySlot('failed', 'unexpected')).toBe(true);
+    // The user controls these, so they do not refund.
+    expect(refundsMonthlySlot('failed', 'noSpeech')).toBe(false);
+    expect(refundsMonthlySlot('failed', undefined)).toBe(false);
+    expect(refundsMonthlySlot('completed', undefined)).toBe(false);
+    expect(refundsMonthlySlot('transcribing', 'summaryFailed')).toBe(false);
   });
 });
 

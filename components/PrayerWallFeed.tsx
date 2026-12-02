@@ -6,6 +6,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { api } from '../convex/_generated/api';
 import { PrayerCard, type PrayerView } from './PrayerCard';
+import { useStartPost } from '../hooks/useStartPost';
 import { useToast } from '../hooks/useToast';
 import { haptics } from '../lib/haptics';
 import { serverErrorMessage as errorMessage } from '../lib/serverError';
@@ -29,6 +30,7 @@ interface Props {
 export function PrayerWallFeed({ anonymousId, header, myPostsCount }: Props) {
   const toast = useToast();
   const { t } = useTranslation();
+  const { startPost, usage } = useStartPost();
   const [filter, setFilter] = useState<Filter>('all');
   const [searchText, setSearchText] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
@@ -98,7 +100,7 @@ export function PrayerWallFeed({ anonymousId, header, myPostsCount }: Props) {
 
       <View style={styles.ctaCard}>
         <AppPressable
-          onPress={() => router.push('/prayer/create')}
+          onPress={startPost}
           accessibilityRole="button"
           accessibilityLabel={t('prayer.feed.cta')}
           style={({ pressed }) => [styles.cta, pressed && { opacity: 0.9 }]}
@@ -106,6 +108,9 @@ export function PrayerWallFeed({ anonymousId, header, myPostsCount }: Props) {
           <MaterialCommunityIcons name="plus" size={20} color={colors.onPrimary} />
           <Text style={styles.ctaText}>{t('prayer.feed.cta')}</Text>
         </AppPressable>
+        {usage && usage.limit !== null ? (
+          <Text style={styles.usage}>{t('prayer.feed.usage', { used: Math.min(usage.used, usage.limit), limit: usage.limit })}</Text>
+        ) : null}
       </View>
 
       <View style={styles.search}>
@@ -219,6 +224,7 @@ const styles = StyleSheet.create({
     ...shadow,
     shadowOpacity: 0.25,
   },
+  usage: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.onSurfaceVariant, textAlign: 'center', marginTop: spacing.sm },
   ctaText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.onPrimary },
   search: {
     flexDirection: 'row',

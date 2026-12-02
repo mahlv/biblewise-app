@@ -18,6 +18,11 @@ export function isLimitReachedError(error: unknown): boolean {
   return error instanceof ConvexError && isServerErrorData(error.data) && error.data.code === 'limitReached';
 }
 
+/** True when the server refused because the free plan's monthly wall posts are used up. */
+export function isPostLimitError(error: unknown): boolean {
+  return error instanceof ConvexError && isServerErrorData(error.data) && error.data.code === 'postLimitReached';
+}
+
 /**
  * Failure reason stored on a recording. New recordings store a code (translated here);
  * older ones stored Portuguese text, which is shown as it is.

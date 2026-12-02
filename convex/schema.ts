@@ -83,6 +83,13 @@ export default defineSchema({
     role: v.optional(
       v.union(v.literal('member'), v.literal('pastor'), v.literal('church_admin')),
     ),
+    /**
+     * Prayer wall posts published in a calendar month (UTC). A counter, not a count of rows, so
+     * deleting a post does not give the free plan another one.
+     */
+    wallUsage: v.optional(v.object({ monthStart: v.number(), count: v.number() })),
+    /** AI recordings created in a calendar month (UTC); a counter for the same reason as `wallUsage`. */
+    recordingUsage: v.optional(v.object({ monthStart: v.number(), count: v.number() })),
     /** Subscription plan; missing means `free`. */
     plan: v.optional(
       v.union(v.literal('free'), v.literal('premium'), v.literal('church')),

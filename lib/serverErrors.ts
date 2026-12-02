@@ -31,6 +31,7 @@ export const SERVER_ERROR_CODES = [
   'dailyRecordingLimit',
   /** Monthly plan limit reached: the app opens the paywall. */
   'limitReached',
+  'postLimitReached',
   'recordingDurationInvalid',
   'audioTooLarge',
   'meetingTypeInvalid',

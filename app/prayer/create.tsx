@@ -12,7 +12,7 @@ import { useBible } from '../../hooks/useBible';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useToast } from '../../hooks/useToast';
 import { haptics } from '../../lib/haptics';
-import { serverErrorMessage as errorMessage } from '../../lib/serverError';
+import { isPostLimitError, serverErrorMessage as errorMessage } from '../../lib/serverError';
 import { loadVersion, parseReference } from '../../lib/bibleLoader';
 import { splitReference } from '../../lib/bibleReference';
 import {
@@ -111,7 +111,15 @@ export default function CreatePrayerScreen() {
       goBack();
     } catch (error) {
       haptics.error();
-      Alert.alert(t('prayer.create.publishFailed'), errorMessage(error, t('prayer.create.tryLater')));
+      if (isPostLimitError(error)) {
+        // The typed text stays on screen under the paywall.
+        Alert.alert(t('prayer.feed.limitTitle'), errorMessage(error, t('prayer.create.tryLater')), [
+          { text: t('common.notNow'), style: 'cancel' },
+          { text: t('paywall.seePlans'), onPress: () => router.push('/paywall') },
+        ]);
+      } else {
+        Alert.alert(t('prayer.create.publishFailed'), errorMessage(error, t('prayer.create.tryLater')));
+      }
       setSubmitting(false);
     }
   };

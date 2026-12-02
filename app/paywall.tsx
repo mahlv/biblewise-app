@@ -31,22 +31,26 @@ import { colors, fonts, radius, shadow, spacing } from '../theme/tokens';
 type PlanId = 'annual' | 'monthly';
 type LoadState = 'loading' | 'ready' | 'error';
 
-const BENEFIT_KEYS = [
-  'paywall.benefitRecordings',
-  'paywall.benefitSummaries',
-  'paywall.benefitWall',
-  'paywall.benefitThemes',
-  'paywall.benefitJournal',
+const BENEFITS = [
+  { key: 'paywall.benefitRecordings', icon: 'microphone' },
+  { key: 'paywall.benefitSummaries', icon: 'text-box-check-outline' },
+  { key: 'paywall.benefitWall', icon: 'hands-pray' },
+  { key: 'paywall.benefitThemes', icon: 'palette-outline' },
 ] as const;
 
 const REFRESH_RETRY_DELAY_MS = 1500;
 
 const HERO_IMAGE = require('../assets/paywall/paywall-bible-background.jpg');
-/** Visible hero height below the status bar; the image is square, so it is shifted to keep the Bible in view. */
-const HERO_BODY_HEIGHT = 230;
+/**
+ * Visible hero height below the status bar; kept short so the plans and the benefits fit on the first
+ * screen. The image is square, so it is shifted to keep the Bible in view.
+ */
+const HERO_BODY_HEIGHT = 150;
+const HERO_BODY_HEIGHT_SMALL = 100;
+const SMALL_SCREEN_HEIGHT = 780;
 /** Share of the (square) image height where the open Bible sits. */
 const HERO_FOCUS = 0.65;
-const LOGO_SIZE = 90;
+const LOGO_SIZE = 72;
 /** The page background fully transparent, so the fade does not turn grey on Android. */
 const BACKGROUND_TRANSPARENT = 'rgba(255,248,246,0)';
 
@@ -63,8 +67,8 @@ export default function PaywallScreen() {
   const { anonymousId } = useOnboarding();
   const refreshPlan = useAction(api.subscriptions.refreshPlan);
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const heroHeight = HERO_BODY_HEIGHT + insets.top;
+  const { width, height } = useWindowDimensions();
+  const heroHeight = (height < SMALL_SCREEN_HEIGHT ? HERO_BODY_HEIGHT_SMALL : HERO_BODY_HEIGHT) + insets.top;
   // Cover the hero with the square image, centred on the Bible instead of the middle of the picture.
   const heroImageTop = Math.max(heroHeight - width, Math.min(0, heroHeight * 0.4 - width * HERO_FOCUS));
 
@@ -262,12 +266,16 @@ export default function PaywallScreen() {
         ) : null}
 
         <View style={styles.benefits}>
-          {BENEFIT_KEYS.map((key) => (
+          <Text style={styles.benefitsTitle} accessibilityRole="header">
+            {t('paywall.benefitsTitle')}
+          </Text>
+          {BENEFITS.map(({ key, icon }) => (
             <View key={key} style={styles.benefit}>
-              <View style={styles.check}>
-                <MaterialCommunityIcons name="check" size={16} color={colors.tertiary} />
+              <View style={styles.benefitIcon}>
+                <MaterialCommunityIcons name={icon} size={16} color={colors.primary} />
               </View>
               <Text style={styles.benefitText}>{t(key, { limit: MONTHLY_RECORDING_LIMITS.premium })}</Text>
+              <MaterialCommunityIcons name="check-circle" size={18} color={colors.tertiary} />
             </View>
           ))}
         </View>
@@ -392,32 +400,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  content: { paddingBottom: spacing.lg, gap: spacing.xxl },
+  content: { paddingBottom: spacing.md, gap: spacing.md },
   // The logo straddles the bottom edge of the hero (half over the picture, half over the page).
-  header: { alignItems: 'center', gap: spacing.sm, marginTop: -(LOGO_SIZE / 2) - spacing.xxl, paddingHorizontal: spacing.xl },
+  header: { alignItems: 'center', gap: 2, marginTop: -(LOGO_SIZE / 2) - spacing.md, paddingHorizontal: spacing.xl },
   logo: { width: LOGO_SIZE, height: LOGO_SIZE, borderRadius: radius.pill, backgroundColor: colors.surfaceContainerLowest, alignItems: 'center', justifyContent: 'center', ...shadow },
   logoImage: { width: LOGO_SIZE - 6, height: LOGO_SIZE - 6, borderRadius: radius.pill },
-  title: { fontFamily: fonts.titleBold, fontSize: 30, color: colors.onSurface, textAlign: 'center', marginTop: spacing.md },
-  subtitle: { fontFamily: fonts.body, fontSize: 15, color: colors.outline, textAlign: 'center' },
-  benefits: { gap: spacing.sm, paddingHorizontal: spacing.xl },
-  benefit: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
+  title: { fontFamily: fonts.titleBold, fontSize: 25, color: colors.onSurface, textAlign: 'center', marginTop: spacing.sm },
+  subtitle: { fontFamily: fonts.body, fontSize: 14, color: colors.outline, textAlign: 'center' },
+  benefits: {
+    gap: spacing.sm,
+    marginHorizontal: spacing.xl,
     backgroundColor: colors.surfaceContainerLowest,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.outlineVariant,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    padding: spacing.md,
   },
-  check: { width: 26, height: 26, borderRadius: radius.pill, backgroundColor: '#DDF3E3', alignItems: 'center', justifyContent: 'center' },
-  benefitText: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.onSurface },
+  benefitsTitle: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.primary, textAlign: 'center' },
+  benefit: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  benefitIcon: { width: 28, height: 28, borderRadius: radius.pill, backgroundColor: colors.surfaceContainer, alignItems: 'center', justifyContent: 'center' },
+  benefitText: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.onSurface },
   state: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl, paddingHorizontal: spacing.xl },
   stateText: { fontFamily: fonts.body, fontSize: 14, color: colors.onSurfaceVariant, textAlign: 'center' },
   retry: { paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.surfaceContainer },
   retryText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.primary },
-  plans: { gap: spacing.xl, paddingTop: spacing.sm, paddingHorizontal: spacing.xl },
+  plans: { gap: spacing.lg, paddingTop: spacing.sm, paddingHorizontal: spacing.xl },
   plan: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -426,7 +433,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1.5,
     borderColor: colors.outlineVariant,
-    paddingVertical: spacing.lg,
+    paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
   },
   planSelected: { borderColor: colors.primary },
@@ -443,9 +450,9 @@ const styles = StyleSheet.create({
   planPrice: { fontFamily: fonts.bodyBold, fontSize: 20, color: colors.onSurface },
   planPriceNote: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.tertiary },
   planUnit: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.outline },
-  footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.sm, gap: spacing.md },
+  footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.xs, gap: spacing.sm },
   cta: {
-    minHeight: 56,
+    minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -96,6 +96,7 @@ describe('paywall screen', () => {
     expect(all).toContain('MOST POPULAR');
     // Monthly comes pre-selected.
     expect(all).toContain('Cancel anytime. Renews at $9.99/mo.');
+    expect(all).toContain('With Premium you get');
     expect(all).toContain('Up to 10 recordings per month');
   });
 

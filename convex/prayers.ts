@@ -9,6 +9,7 @@ import { createNotification } from './lib/notify';
 import { findUser, requireUser } from './lib/requireUser';
 import { ANONYMOUS_AUTHOR_NAME, PRAYER_LIMITS } from '../lib/prayerCategories';
 import { appError } from '../lib/serverErrors';
+import { FREE_MONTHLY_POST_LIMIT, monthlyPostLimitFor, startOfMonthUtc } from '../lib/subscriptionLimits';
 
 /**
  * Prayer wall (requests and testimonies).
@@ -85,6 +86,19 @@ async function getVisiblePrayer(ctx: MutationCtx, prayerId: Id<'prayers'>, user:
 
 const clean = (value: string | undefined): string => (value ?? '').replace(/\s+/g, ' ').trim();
 
+/**
+ * Posts published since `monthStart`: the counter on the user, or, before the counter exists for
+ * the month, the posts already there (read only up to the free limit).
+ */
+async function postsThisMonth(ctx: QueryCtx, user: Doc<'users'>, monthStart: number): Promise<number> {
+  if (user.wallUsage?.monthStart === monthStart) return user.wallUsage.count;
+  const posts = await ctx.db
+    .query('prayers')
+    .withIndex('by_authorId_and_createdAt', (q) => q.eq('authorId', user._id).gte('createdAt', monthStart))
+    .take(FREE_MONTHLY_POST_LIMIT);
+  return posts.length;
+}
+
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
@@ -127,10 +141,21 @@ export const createPrayer = mutation({
       throw appError('dailyPostLimit');
     }
 
+    // Free plan: a monthly allowance. The app mirrors this check; the server is the authority.
+    const monthStart = startOfMonthUtc(now);
+    const usedThisMonth = await postsThisMonth(ctx, user, monthStart);
+    const monthlyLimit = monthlyPostLimitFor(user.plan);
+    if (monthlyLimit !== null && usedThisMonth >= monthlyLimit) {
+      throw appError('postLimitReached', { max: monthlyLimit });
+    }
+
     // Without a profile name the post is always anonymous.
     const name = user.name?.trim();
     const isAnonymous = args.isAnonymous || !name;
     const location = [user.city?.trim(), user.country?.trim()].filter(Boolean).join(', ');
+
+    // Counted for every plan, so a subscription that ends cannot reset the month.
+    await ctx.db.patch('users', user._id, { wallUsage: { monthStart, count: usedThisMonth + 1 } });
 
     return await ctx.db.insert('prayers', {
       authorId: user._id,
@@ -151,6 +176,25 @@ export const createPrayer = mutation({
       searchText: [title, content, args.category, isAnonymous ? '' : name].join(' '),
       createdAt: now,
     });
+  },
+});
+
+/**
+ * How much of the monthly allowance is used. The client passes `monthStart` (queries must not read
+ * the clock); the mutation computes it again on the server.
+ */
+export const getPostUsage = query({
+  args: { anonymousId: v.string(), monthStart: v.number() },
+  returns: v.union(
+    v.object({ used: v.number(), limit: v.union(v.number(), v.null()), canPost: v.boolean() }),
+    v.null(),
+  ),
+  handler: async (ctx, args) => {
+    const user = await findUser(ctx, args.anonymousId);
+    if (!user) return null;
+    const limit = monthlyPostLimitFor(user.plan);
+    const used = await postsThisMonth(ctx, user, args.monthStart);
+    return { used, limit, canPost: limit === null || used < limit };
   },
 });
 
@@ -280,6 +324,13 @@ export const deletePrayer = mutation({
     const user = await requireUser(ctx, args.anonymousId);
     const prayer = await ctx.db.get('prayers', args.prayerId);
     if (!prayer || prayer.authorId !== user._id) throw appError('prayerNotFound');
+
+    // Write the month's counter down before the row disappears, so deleting does not free a slot.
+    const monthStart = startOfMonthUtc(Date.now());
+    if (prayer.createdAt >= monthStart) {
+      const count = await postsThisMonth(ctx, user, monthStart);
+      await ctx.db.patch('users', user._id, { wallUsage: { monthStart, count } });
+    }
 
     await ctx.db.delete('prayers', prayer._id);
     // Amens/reports can be many: remove them in batches outside this transaction.
