@@ -558,8 +558,6 @@
     "updateNeededTitle": "Update erforderlich",
     "updateNeededBody": "Aktualisiere die App (neuer Build), um ein Profilfoto zu wählen.",
     "photoFailed": "Das Foto konnte nicht hochgeladen werden",
-    "permissionTitle": "Berechtigung erforderlich",
-    "permissionBody": "Erlaube den Fotozugriff in den Einstellungen, um ein Profilfoto zu wählen.",
     "name": "Name",
     "namePlaceholder": "Dein Name",
     "age": "Alter",

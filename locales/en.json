@@ -558,8 +558,6 @@
     "updateNeededTitle": "Update required",
     "updateNeededBody": "Update the app (new build) to choose a profile photo.",
     "photoFailed": "Couldn't upload the photo",
-    "permissionTitle": "Permission required",
-    "permissionBody": "Allow photo access in settings to choose a profile photo.",
     "name": "Name",
     "namePlaceholder": "Your name",
     "age": "Age",

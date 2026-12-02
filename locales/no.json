@@ -558,8 +558,6 @@
     "updateNeededTitle": "Oppdatering kreves",
     "updateNeededBody": "Oppdater appen (ny build) for å velge profilbilde.",
     "photoFailed": "Kunne ikke laste opp bildet",
-    "permissionTitle": "Tillatelse kreves",
-    "permissionBody": "Gi tilgang til bilder i innstillingene for å velge profilbilde.",
     "name": "Navn",
     "namePlaceholder": "Ditt navn",
     "age": "Alder",

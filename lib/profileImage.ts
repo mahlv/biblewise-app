@@ -1,5 +1,3 @@
-import i18n from './i18n';
-import { Alert, Linking } from 'react-native';
 import { File } from 'expo-file-system';
 
 export interface PickedProfileImage {
@@ -17,7 +15,10 @@ export const isMissingNativeModule = (error: unknown): boolean =>
 
 /**
  * Lets the user pick a square photo and uploads it to Convex File Storage.
- * Returns `null` when the user cancels or denies the permission.
+ * Returns `null` when the user cancels.
+ *
+ * No gallery permission is requested: the system photo picker gives access to the chosen photo only
+ * (the app blocks `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO`, so asking for them would always be denied).
  *
  * The picker is loaded lazily so a build without the native module doesn't
  * crash on import (same approach as the quote-art sharing).
@@ -27,15 +28,6 @@ export async function pickAndUploadProfileImage(
 ): Promise<PickedProfileImage | null> {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const ImagePicker = require('expo-image-picker') as typeof import('expo-image-picker');
-
-  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!permission.granted) {
-    Alert.alert(i18n.t('profile.permissionTitle'), i18n.t('profile.permissionBody'), [
-      { text: i18n.t('common.notNow'), style: 'cancel' },
-      { text: i18n.t('common.openSettings'), onPress: () => void Linking.openSettings() },
-    ]);
-    return null;
-  }
 
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],

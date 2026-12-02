@@ -86,8 +86,9 @@ function QuoteShareContent({ onClose, quote, attribution, dateLabel, style, onCh
     if (busy) return;
     setBusy('save');
     try {
+      // `saveToLibraryAsync` lives in the legacy entry point since SDK 57 (the main one throws).
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const MediaLibrary = require('expo-media-library') as typeof import('expo-media-library');
+      const MediaLibrary = require('expo-media-library/legacy') as typeof import('expo-media-library/legacy');
       // Write-only access is enough to save an image.
       const permission = await MediaLibrary.requestPermissionsAsync(true);
       if (!permission.granted) {
