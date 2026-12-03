@@ -121,6 +121,9 @@
       "paused": "En pause",
       "starting": "Démarrage"
     },
+    "openBible": "Ouvrir la Bible",
+    "backToRecording": "Retour à l'enregistrement",
+    "themesAfterRecording": "Vous pourrez obtenir les thèmes Premium après l'enregistrement.",
     "caption": "Capture vocale haute fidélité active",
     "pause": "Mettre l'enregistrement en pause",
     "resume": "Reprendre l'enregistrement",

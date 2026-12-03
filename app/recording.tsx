@@ -17,6 +17,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ProcessingSheet } from '../components/ProcessingSheet';
+import { RecordingBibleOverlay } from '../components/RecordingBibleOverlay';
 import { RecordingWaveform } from '../components/RecordingWaveform';
 import { useOnboarding } from '../hooks/useOnboarding';
 import { useToast } from '../hooks/useToast';
@@ -64,6 +65,8 @@ export default function RecordingScreen() {
 
   const [phase, setPhase] = useState<Phase>('starting');
   const [silentMode, setSilentMode] = useState(false);
+  // The Bible opens on top of the recorder: this screen stays mounted, so the audio never stops.
+  const [bibleOpen, setBibleOpen] = useState(false);
   const [file, setFile] = useState<{ uri: string; durationSeconds: number } | null>(null);
   const startedRef = useRef(false);
   const savedRef = useRef(false);
@@ -168,14 +171,16 @@ export default function RecordingScreen() {
     ]);
   }, [discard, t]);
 
-  // Android back button asks before throwing the recording away (unless already saved).
+  // Android back button: closes the Bible first; otherwise asks before throwing the recording away
+  // (unless already saved).
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (!savedRef.current) confirmDiscard();
+      if (bibleOpen) setBibleOpen(false);
+      else if (!savedRef.current) confirmDiscard();
       return true;
     });
     return () => subscription.remove();
-  }, [confirmDiscard]);
+  }, [confirmDiscard, bibleOpen]);
 
   const handleToggle = () => {
     if (phase === 'recording') {
@@ -231,13 +236,27 @@ export default function RecordingScreen() {
   const level = meteringToLevel(state.metering);
 
   return (
+    <View style={styles.root}>
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <LinearGradient colors={['#101A44', '#070B1F', '#02030A']} style={styles.card}>
         <View style={styles.glow} pointerEvents="none" />
 
-        <View style={styles.statusPill} accessibilityLiveRegion="polite">
-          <View style={[styles.dot, !isRecording && styles.dotPaused]} />
-          <Text style={styles.statusText}>{label}</Text>
+        <View style={styles.cardHeader}>
+          <AppPressable
+            onPress={() => setBibleOpen(true)}
+            disabled={phase === 'saved'}
+            accessibilityRole="button"
+            accessibilityLabel={t('recording.openBible')}
+            hitSlop={6}
+            style={styles.bibleButton}
+          >
+            <MaterialCommunityIcons name="book-open-variant" size={16} color="#F4ECEC" />
+            <Text style={styles.statusText}>{t('recording.openBible')}</Text>
+          </AppPressable>
+          <View style={styles.statusPill} accessibilityLiveRegion="polite">
+            <View style={[styles.dot, !isRecording && styles.dotPaused]} />
+            <Text style={styles.statusText}>{label}</Text>
+          </View>
         </View>
 
         <View style={styles.center}>
@@ -305,6 +324,19 @@ export default function RecordingScreen() {
         <ProcessingSheet anonymousId={anonymousId} fileUri={file.uri} durationSeconds={file.durationSeconds} />
       ) : null}
     </SafeAreaView>
+
+    {/* Closes by itself once saved (e.g. at the 2 h limit), so the processing sheet is visible. */}
+    {bibleOpen && phase !== 'saved' ? (
+      <RecordingBibleOverlay
+        statusLabel={label}
+        clock={formatClock(durationSeconds)}
+        isRecording={isRecording}
+        canToggle={phase !== 'starting'}
+        onToggle={handleToggle}
+        onClose={() => setBibleOpen(false)}
+      />
+    ) : null}
+    </View>
   );
 }
 
@@ -320,8 +352,18 @@ const styles = StyleSheet.create({
     borderRadius: 130,
     backgroundColor: 'rgba(232, 38, 94, 0.22)',
   },
+  root: { flex: 1 },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  bibleButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 8,
+  },
   statusPill: {
-    alignSelf: 'flex-end',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,

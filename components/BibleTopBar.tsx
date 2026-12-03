@@ -12,7 +12,8 @@ interface Props {
   onPressBook: () => void;
   /** Unread notifications; the bell shows the same count badge as Home. */
   unreadCount: number;
-  onPressNotifications: () => void;
+  /** Leave out to hide the bell (while recording). */
+  onPressNotifications?: () => void;
   onPressTheme: () => void;
 }
 
@@ -56,7 +57,9 @@ export function BibleTopBar({ versionLabel, bookLabel, unreadCount, onPressVersi
         <Pill label={bookLabel} onPress={onPressBook} accessibilityLabel={t('bible.topBar.book', { book: bookLabel })} />
       </View>
       <View style={styles.right}>
-        <RoundButton icon="bell-outline" label={t('home.notifications')} onPress={onPressNotifications} unreadCount={unreadCount} />
+        {onPressNotifications ? (
+          <RoundButton icon="bell-outline" label={t('home.notifications')} onPress={onPressNotifications} unreadCount={unreadCount} />
+        ) : null}
         <RoundButton icon="format-size" label={t('bible.topBar.themes')} onPress={onPressTheme} />
       </View>
     </View>
